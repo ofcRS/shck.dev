@@ -1,0 +1,1283 @@
+/* styles.css: page layout and the plain menu look. SPDX-License-Identifier: GPL-3.0-or-later */
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #101214;
+  color: #e8e8e0;
+  font: 15px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+#view, #osd, #screens {
+  position: fixed;
+  inset: 0;
+}
+
+#loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 0.6em;
+  padding: 2em;
+  color: #b9bdb8;
+  text-align: center;
+}
+
+#loading h1 {
+  margin: 0;
+  color: #eceeea;
+  font-size: 1.6em;
+}
+
+#loading p {
+  max-width: 34em;
+  margin: 0 auto;
+}
+
+#view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#osd, #screens {
+  pointer-events: none;
+}
+
+.readout {
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  margin: 0;
+  white-space: pre;
+  text-shadow: 0 0 3px #000, 0 0 3px #000;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 12, 14, 0.72);
+  pointer-events: auto;
+}
+
+.screen.open {
+  display: flex;
+}
+
+.panel {
+  min-width: 320px;
+  max-width: 560px;
+  padding: 24px 28px;
+  border: 1px solid #5a5f58;
+  background: #1a1d1c;
+}
+
+.panel h1 {
+  margin: 0 0 14px;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.panel p {
+  margin: 8px 0;
+}
+
+.panel button {
+  display: block;
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 9px 12px;
+  border: 1px solid #5a5f58;
+  background: #262a28;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.panel button:hover, .panel button:focus-visible {
+  background: #3a4038;
+  outline: none;
+}
+
+.dim {
+  color: #9a9f96;
+}
+
+.bar {
+  height: 6px;
+  margin: 12px 0;
+  background: #2c302e;
+}
+
+.bar > i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #c8b560;
+}
+
+.axes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px 12px;
+  margin-top: 12px;
+}
+
+/* The paper screens: the order, the wait for the next bird, the report.
+ * Photocopied forms on a dark table, filled in on a typewriter, stamped in
+ * the violet ink of every office east of Vienna. Sizes are in --u, about one
+ * percent of a 16:9 window whichever way it is limited, so the same page
+ * fits 1280x720 and 1920x1080 and nothing scrolls. */
+
+.screen {
+  --u: max(9px, min(1vw, 1.778vh));
+  --sheet: #d9dcd8;
+  --toner: #1c1e1f;
+  --print: #5d6365;
+  --rule: #a3a9a8;
+  --stamp: #4a3f92;
+  --red: #b3281e;
+  /* What the glass of the copier had on it. */
+  --dust: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .11 0 0 0 0 .12 0 0 0 9 -6.15'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23d)' opacity='.2'/%3E%3C/svg%3E");
+  /* One pull of a red pencil, once round and a little more. */
+  --pencil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M70 4C44-1 9 3 4 18c-4 14 24 20 50 19 26 0 44-8 42-20C94 6 66 2 38 5' fill='none' stroke='%23b3281e' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --typed: "Courier Prime", "Courier New", Courier, monospace;
+  --printed: "Helvetica Neue", Arial, sans-serif;
+}
+
+.screen.opaque {
+  background: radial-gradient(ellipse at 50% 35%, #2b2e2d, #141616 78%);
+}
+
+.screen.see-through {
+  align-items: flex-end;
+  background: linear-gradient(transparent 45%, rgba(8, 10, 11, 0.6));
+}
+
+.paper {
+  position: relative;
+  color: var(--toner);
+  background:
+    linear-gradient(94deg, rgba(20, 24, 26, 0.13), transparent 1.6%, transparent 98.6%, rgba(20, 24, 26, 0.1)),
+    var(--dust),
+    var(--sheet);
+  box-shadow: 0 0.2em 1.4em rgba(0, 0, 0, 0.55);
+  font: 600 calc(var(--u) * 1.04)/1.32 var(--typed);
+}
+
+/* --fit: a sheet with too much on it is drawn smaller, by src/ui/dom.js. */
+.panel.desk {
+  zoom: var(--fit, 1);
+  max-width: none;
+  max-height: calc(100vh / var(--fit, 1));
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.panel.desk p, .panel.paper p {
+  margin: 0;
+}
+
+.form-no {
+  font: 500 calc(var(--u) * 0.86)/1.3 var(--printed);
+}
+
+/* A printed form: small grey labels, typed answers, a rule under each. */
+.form {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  margin: 0;
+}
+
+.form dt, .form dd {
+  margin: 0;
+  padding: 0.24em 0 0.16em;
+  border-bottom: 1px solid var(--rule);
+}
+
+.form dt {
+  padding-right: 1.1em;
+  color: var(--print);
+  font-family: var(--printed);
+  font-weight: 500;
+}
+
+/* The strip of sorties: coupons torn from one long sheet. */
+.coupons {
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  width: 100%;
+  /* The light falls through the punched holes, so the sheet and its shadow
+   * are drawn coupon by coupon. */
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 0.15em 0.5em rgba(0, 0, 0, 0.5));
+}
+
+.coupons > * {
+  --hole: 0;
+  position: relative;
+  flex: 1 1 0;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: calc(var(--u) * 0.55) calc(var(--u) * 0.4) calc(var(--u) * 0.6) calc(var(--u) * 0.7);
+  border: 0;
+  background: var(--dust), var(--sheet);
+  color: var(--toner);
+  text-align: left;
+}
+
+.coupons b {
+  display: block;
+  font: 700 calc(var(--u) * 1.7)/1.1 var(--typed);
+}
+
+.coupons span {
+  max-width: 100%;
+  font: 500 max(10.5px, calc(var(--u) * 0.86))/1.15 var(--printed);
+}
+
+.panel.desk .cover {
+  flex-grow: 1.8;
+  background: var(--dust), #b9b2a0;
+}
+
+.cover b {
+  font-size: calc(var(--u) * 1.3);
+  line-height: 1.45;
+}
+
+.panel .coupon {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  width: auto;
+  margin: 0;
+  padding: calc(var(--u) * 0.55) calc(var(--u) * 0.4) calc(var(--u) * 0.6) calc(var(--u) * 0.7);
+  border: 0;
+  border-left: calc(var(--u) * 0.17) dashed #565c5d;
+  background: var(--dust), var(--sheet);
+  cursor: pointer;
+}
+
+.panel .coupon:hover, .panel .coupon:focus-visible {
+  background: var(--dust), #f1f3f0;
+}
+
+.panel .coupon:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--red);
+}
+
+.coupon.open-hunt {
+  flex-grow: 1.55;
+}
+
+.coupon.open-hunt b {
+  font-size: calc(var(--u) * 1.25);
+  line-height: 1.5;
+}
+
+/* The conductor's punch: a hole, and what is behind it. */
+.panel .coupon.punched {
+  -webkit-mask: radial-gradient(circle at calc(100% - var(--u) * 1.5) calc(var(--u) * 1.5), transparent calc(var(--u) * 0.72), #000 calc(var(--u) * 0.77));
+  mask: radial-gradient(circle at calc(100% - var(--u) * 1.5) calc(var(--u) * 1.5), transparent calc(var(--u) * 0.72), #000 calc(var(--u) * 0.77));
+}
+
+.coupon.punched > * {
+  opacity: 0.62;
+}
+
+.coupon.in-hand > * {
+  opacity: 1;
+}
+
+.coupon.in-hand > b {
+  width: max-content;
+}
+
+.coupon.in-hand::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--u) * -0.05);
+  top: calc(var(--u) * 0.2);
+  width: calc(var(--u) * 2.7);
+  height: calc(var(--u) * 2.35);
+  background: var(--pencil) center / 100% 100% no-repeat;
+}
+
+/* Round the words, however long they are. */
+.coupon.open-hunt.in-hand::before {
+  content: none;
+}
+
+.coupon.open-hunt.in-hand > b {
+  position: relative;
+  width: fit-content;
+}
+
+.coupon.open-hunt.in-hand > b::before {
+  content: "";
+  position: absolute;
+  inset: -0.12em -0.4em -0.08em;
+  background: var(--pencil) center / 100% 100% no-repeat;
+}
+
+/* Two words that take two lines there: as wide as the longer one, and a ring
+ * with room for their corners. */
+.coupon.open-hunt.in-hand > b:lang(uk), .coupon.open-hunt.in-hand > b:lang(ru) {
+  width: min-content;
+}
+
+.coupon.open-hunt.in-hand > b:lang(uk)::before, .coupon.open-hunt.in-hand > b:lang(ru)::before {
+  inset: -0.32em -1.1em -0.24em -0.85em;
+}
+
+/* Beside the heat. */
+.coupon.open-hunt > b + span {
+  box-sizing: border-box;
+  padding-right: calc(var(--u) * 2.4);
+}
+
+.coupon .heat {
+  position: absolute;
+  right: calc(var(--u) * 0.7);
+  bottom: calc(var(--u) * 0.75);
+  display: flex;
+  gap: calc(var(--u) * 0.2);
+}
+
+.heat i {
+  width: calc(var(--u) * 0.3);
+  height: calc(var(--u) * 0.95);
+  background: var(--rule);
+}
+
+.heat i.lit {
+  background: var(--red);
+}
+
+/* Flight, help, pace: all the answers are printed, one has a ring. */
+.form.choices-form dt, .form.choices-form dd {
+  padding-top: 0.3em;
+  padding-bottom: 0.26em;
+}
+
+/* The words, not their rings, stand in line with the answers above. */
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5em;
+  margin-left: -0.65em;
+}
+
+.panel .options button {
+  position: relative;
+  width: auto;
+  margin: 0;
+  padding: 0.12em 0.65em;
+  border: 0;
+  background: none;
+  color: var(--print);
+  font: 600 1em/1.32 var(--typed);
+  text-align: center;
+}
+
+.panel .options button.ringed {
+  color: var(--toner);
+  font-weight: 700;
+}
+
+.options button.ringed::before {
+  content: "";
+  position: absolute;
+  inset: -0.16em -0.05em;
+  background: var(--pencil) center / 100% 100% no-repeat;
+}
+
+.panel .options button:hover {
+  color: var(--toner);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.panel .options button:focus-visible {
+  outline: 2px solid var(--toner);
+}
+
+.choices-form .note {
+  display: block;
+  padding: 0.2em 0 0;
+  color: var(--print);
+  font: 500 max(11px, calc(var(--u) * 0.92))/1.3 var(--printed);
+}
+
+/* The three languages, over whatever the sheet says: src/ui/flags.js. */
+.flags {
+  flex-wrap: nowrap;
+  gap: 0.15em;
+  margin-bottom: calc(var(--u) * 0.9);
+  font-size: max(11px, calc(var(--u) * 0.98));
+}
+
+.panel .flags button {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.2em 0.6em;
+}
+
+.flags svg {
+  display: block;
+  height: 1.15em;
+  box-shadow: 0 0 0 1px rgba(28, 30, 31, 0.35);
+}
+
+/* The start of a sortie: paper on the left, the picture beside it. The
+ * drone is up there already. */
+.screen.beside {
+  align-items: stretch;
+  justify-content: stretch;
+  background: linear-gradient(90deg, rgba(8, 10, 11, 0.62) 30%, transparent 58%);
+}
+
+.panel.desk.start {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 1.5);
+  width: 100%;
+  min-width: 0;
+  padding: calc(var(--u) * 1.4) calc(var(--u) * 2);
+}
+
+.start > h1 {
+  display: none;
+}
+
+.start-sheet {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  /* Small windows have small paper, but not smaller letters. */
+  width: max(368px, calc(var(--u) * 37));
+  padding: calc(var(--u) * 1.7) calc(var(--u) * 2) calc(var(--u) * 1.8);
+  transform: rotate(-0.4deg);
+}
+
+.start-sheet .form-no {
+  color: var(--print);
+}
+
+.start-sheet .sortie {
+  margin: calc(var(--u) * 0.5) 0 0;
+  color: var(--toner);
+  font: 700 calc(var(--u) * 3.1)/1.02 var(--typed);
+  letter-spacing: -0.02em;
+}
+
+.panel.desk .start-sheet .intel {
+  margin: calc(var(--u) * 0.9) 0 calc(var(--u) * 1.4);
+  font-size: calc(var(--u) * 1.5);
+}
+
+.panel.desk .start-sheet .beside-photo, .start-sheet .sortie:has(~ .beside-photo) {
+  padding-right: calc(var(--u) * 7.6);
+}
+
+.start-sheet .form {
+  font-size: max(12px, calc(var(--u) * 1.12));
+}
+
+.start-sheet .form:not(.choices-form) dt:first-child, .start-sheet .form:not(.choices-form) dt:first-child + dd {
+  border-top: 1px solid var(--rule);
+}
+
+/* Two lists, one column of questions, wide enough for "Допомога". */
+.start-sheet .form dt {
+  box-sizing: border-box;
+  width: 6em;
+  padding-right: 0.5em;
+}
+
+.panel .start-sheet button.go {
+  margin-top: calc(var(--u) * 1.6);
+  padding: 0.7em 0.9em;
+  font-size: calc(var(--u) * 1.7);
+}
+
+.photo.mugshot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Clipped to the corner of the sheet, over its edge. */
+.start-sheet .mugshot {
+  position: absolute;
+  z-index: 1;
+  right: calc(var(--u) * -5.6);
+  top: calc(var(--u) * 4.2);
+  width: calc(var(--u) * 14.5);
+  transform: rotate(4deg);
+}
+
+/* The pause: the same form once more, over the picture. */
+.panel.pause > h1 {
+  display: none;
+}
+
+.pause-sheet {
+  box-sizing: border-box;
+  width: max(530px, calc(var(--u) * 47));
+  padding: calc(var(--u) * 1.4) calc(var(--u) * 2) calc(var(--u) * 1.5);
+  transform: rotate(-0.3deg);
+}
+
+.pause-sheet .sortie {
+  margin: 0 0 calc(var(--u) * 0.8);
+  color: var(--toner);
+  font: 700 calc(var(--u) * 2.4)/1.02 var(--typed);
+}
+
+.panel.desk .why {
+  margin-bottom: calc(var(--u) * 0.8);
+  color: var(--red);
+}
+
+.pause-sheet .form {
+  margin-top: calc(var(--u) * 0.9);
+  font-size: max(12px, calc(var(--u) * 1.08));
+}
+
+.pause-sheet .choices {
+  margin-top: calc(var(--u) * 1);
+}
+
+.panel .pause-sheet button.go.first {
+  background: var(--red);
+  font-size: calc(var(--u) * 1.5);
+}
+
+.panel .pause-sheet button.go.first:hover, .panel .pause-sheet button.go.first:focus-visible {
+  background: #8f1d15;
+}
+
+/* The rest is small print. */
+.pause-sheet h3 {
+  margin: calc(var(--u) * 1.3) 0 0;
+  color: var(--print);
+  font: 700 max(11px, calc(var(--u) * 0.86))/1.3 var(--printed);
+}
+
+.pause-sheet h3 + .form {
+  grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr);
+  margin-top: calc(var(--u) * 0.3);
+  font-size: max(11px, calc(var(--u) * 0.92));
+}
+
+.pause-sheet h3 + .form dd {
+  padding-right: 1.2em;
+}
+
+.pause-sheet h3 + .form dt {
+  padding-right: 0.8em;
+}
+
+.pause-sheet .degrees {
+  color: var(--toner);
+}
+
+.panel .options button:disabled {
+  opacity: 0.45;
+  cursor: default;
+  text-decoration: none;
+}
+
+.panel.desk .reminder {
+  margin-top: calc(var(--u) * 0.9);
+  color: var(--print);
+  font: 500 max(11px, calc(var(--u) * 0.86))/1.35 var(--printed);
+}
+
+.panel.desk .start-sheet .why {
+  margin-top: calc(var(--u) * 0.8);
+}
+
+.pause-sheet .legal a {
+  color: inherit;
+}
+
+/* The one that Enter presses. */
+.panel .start-sheet button.go, .panel .order-sheet button.go {
+  background: var(--red);
+}
+
+.panel .start-sheet button.go:hover, .panel .start-sheet button.go:focus-visible,
+.panel .order-sheet button.go:hover, .panel .order-sheet button.go:focus-visible {
+  background: #8f1d15;
+}
+
+/* The order. */
+.panel.desk.briefing {
+  display: grid;
+  grid-template: "strip strip strip strip" auto ". map order ." auto / minmax(0, 1fr) auto auto minmax(0, 1fr);
+  gap: calc(var(--u) * 1.5) calc(var(--u) * 1.6);
+  align-content: start;
+  align-items: stretch;
+  width: 100%;
+  min-height: calc(100vh / var(--fit, 1));
+  padding: calc(var(--u) * 1.4) calc(var(--u) * 2) calc(var(--u) * 0.6);
+}
+
+.briefing > h1 {
+  display: none;
+}
+
+.map-sheet {
+  grid-area: map;
+  align-self: start;
+  padding: calc(var(--u) * 0.9);
+  line-height: 0;
+  transform: rotate(-0.5deg);
+}
+
+/* Where it lies over the start of a sortie, too: whoever clicks along it finds
+ * the next coupon where it was. */
+.briefing .coupons {
+  grid-area: strip;
+}
+
+.brief-map {
+  width: calc(var(--u) * 44);
+  height: calc(var(--u) * 44);
+  border: 1px solid #4b5052;
+}
+
+.order-sheet {
+  grid-area: order;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: calc(var(--u) * 37);
+  padding: calc(var(--u) * 1.5) calc(var(--u) * 2) calc(var(--u) * 1.6);
+}
+
+.order-sheet .form-no {
+  color: var(--print);
+}
+
+.panel.desk .intel {
+  margin: calc(var(--u) * 0.9) 0 calc(var(--u) * 1.1);
+  font-size: calc(var(--u) * 1.75);
+  line-height: 1.28;
+  text-wrap: pretty;
+}
+
+.paper h2 {
+  margin: calc(var(--u) * 1.1) 0 calc(var(--u) * 0.4);
+  color: var(--print);
+  font: 500 calc(var(--u) * 0.95)/1.3 var(--printed);
+}
+
+.form.keys {
+  grid-template-columns: max-content 1fr max-content 1fr;
+  font-size: calc(var(--u) * 0.94);
+  line-height: 1.36;
+}
+
+.form.keys dt {
+  color: var(--toner);
+  font-family: var(--typed);
+  font-weight: 700;
+}
+
+.form.keys dd {
+  padding-right: 0.8em;
+}
+
+.panel button.go {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0;
+  padding: 0.62em 0.9em;
+  border: 0;
+  background: var(--toner);
+  color: #eceeea;
+  font: 700 calc(var(--u) * 1.15)/1.2 var(--typed);
+  letter-spacing: 0.08em;
+}
+
+.panel button.go:hover, .panel button.go:focus-visible {
+  background: var(--red);
+  outline: none;
+}
+
+.order-sheet .form.keys {
+  margin-bottom: calc(var(--u) * 0.9);
+}
+
+.order-sheet button.go {
+  margin-top: auto;
+}
+
+button.go kbd {
+  margin-left: 1.4em;
+  font: inherit;
+  font-size: 0.8em;
+  opacity: 0.72;
+}
+
+/* Between two birds: a slip of paper at the foot of the picture. */
+.panel.paper.slip {
+  box-sizing: border-box;
+  width: calc(var(--u) * 44);
+  max-width: none;
+  margin-bottom: 7vh;
+  padding: calc(var(--u) * 1.5) calc(var(--u) * 1.8);
+  border: 0;
+}
+
+.slip .count {
+  font-size: calc(var(--u) * 2.3);
+  line-height: 1.1;
+}
+
+.panel.paper .remark {
+  min-height: 1.3em;
+  margin: 0.45em 0 1.1em;
+  font-size: calc(var(--u) * 1.2);
+}
+
+.choices {
+  display: flex;
+  gap: calc(var(--u) * 0.8);
+}
+
+.panel .choices button.go {
+  flex: 1;
+}
+
+.panel.slip .choices button.go.quiet {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.panel .choices button.go.quiet:not(:hover, :focus-visible) {
+  background: none;
+  color: var(--toner);
+  box-shadow: inset 0 0 0 1px var(--toner);
+}
+
+/* The report. Two men side by side with the account below; one man with the
+ * account beside him. */
+.panel.desk.report {
+  display: grid;
+  grid-template: "head head" auto "files files" auto "ledger end" auto / 41fr 55fr;
+  gap: calc(var(--u) * 1.1) calc(var(--u) * 1.6);
+  width: calc(var(--u) * 97);
+  max-width: 100vw;
+  padding: calc(var(--u) * 0.6);
+}
+
+.report-head {
+  grid-area: head;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: #d5d8d4;
+}
+
+.report-head .form-no {
+  color: #a0a6a4;
+}
+
+.panel .outcome {
+  margin: 0;
+  font: 700 calc(var(--u) * 2.5)/1 var(--typed);
+  letter-spacing: 0.02em;
+}
+
+.files {
+  grid-area: files;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: calc(var(--u) * 1.6);
+}
+
+.file {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 17) 1fr;
+  grid-template-rows: auto 1fr;
+  gap: calc(var(--u) * 0.9) calc(var(--u) * 1.4);
+  padding: calc(var(--u) * 1) calc(var(--u) * 1.4) calc(var(--u) * 1.3);
+}
+
+.file:nth-child(odd) { transform: rotate(-0.35deg); }
+.file:nth-child(even) { transform: rotate(0.4deg); }
+
+.file > header {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 1.6em;
+  padding-bottom: 0.35em;
+  border-bottom: 2px solid var(--toner);
+  color: var(--print);
+  font: 500 calc(var(--u) * 0.86)/1.3 var(--printed);
+}
+
+.photo {
+  aspect-ratio: 3 / 2;
+  background: #c3c7c4;
+  box-shadow: 0 0.15em 0.5em rgba(0, 0, 0, 0.4);
+  outline: calc(var(--u) * 0.35) solid #eceeec;
+  outline-offset: calc(var(--u) * -0.05);
+  margin: calc(var(--u) * 0.35);
+  transform: rotate(-1.4deg);
+}
+
+.file:nth-child(even) .photo { transform: rotate(1.1deg); }
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.25) contrast(1.08);
+}
+
+.photo.none {
+  display: grid;
+  place-items: center;
+  background: none;
+  box-shadow: none;
+  outline: 1px dashed var(--rule);
+  color: var(--print);
+  font: 500 calc(var(--u) * 0.86)/1.3 var(--printed);
+  transform: none;
+}
+
+.evidence h3 {
+  margin: calc(var(--u) * 0.85) 0 0;
+  color: var(--print);
+  font: 500 calc(var(--u) * 0.86)/1.4 var(--printed);
+}
+
+.evidence ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: calc(var(--u) * 0.92);
+  line-height: 1.24;
+}
+
+.evidence li {
+  padding: 0.24em 0 0.2em;
+  border-bottom: 1px solid var(--rule);
+}
+
+.panel.desk .who {
+  margin-bottom: 0.15em;
+  font-size: calc(var(--u) * 1.9);
+  line-height: 1.15;
+}
+
+.who.unknown b {
+  color: var(--print);
+  font-weight: 600;
+}
+
+.particulars .form dt, .particulars .form dd {
+  padding: 0.2em 0 0.14em;
+  font-size: calc(var(--u) * 0.97);
+  line-height: 1.22;
+}
+
+.particulars .form dt {
+  padding-right: 1em;
+  font-size: calc(var(--u) * 0.86);
+  line-height: 1.38;
+}
+
+.form.blank dd {
+  min-height: 1.22em;
+}
+
+.particulars blockquote {
+  margin: calc(var(--u) * 0.9) 0 0;
+  padding-left: calc(var(--u) * 0.9);
+  border-left: calc(var(--u) * 0.25) solid var(--toner);
+  font-size: calc(var(--u) * 1.18);
+  line-height: 1.22;
+}
+
+.particulars cite, .after i {
+  display: block;
+  color: var(--print);
+  font: 500 calc(var(--u) * 0.86)/1.4 var(--printed);
+}
+
+.panel.desk .after, .panel.desk .hands-up {
+  margin-top: calc(var(--u) * 0.8);
+}
+
+.rubber {
+  position: absolute;
+  z-index: 1;
+  right: calc(var(--u) * 1.2);
+  top: calc(var(--u) * 0.75);
+  padding: 0.18em 0.45em 0.12em;
+  border: calc(var(--u) * 0.2) solid currentColor;
+  color: var(--stamp);
+  font: 700 calc(var(--u) * 1.15)/1 var(--printed);
+  letter-spacing: 0.05em;
+  opacity: 0.72;
+  transform: rotate(7deg);
+  mix-blend-mode: multiply;
+  /* Ink that did not take everywhere. */
+  -webkit-mask: repeating-linear-gradient(68deg, #000 0 7px, rgba(0, 0, 0, 0.55) 8px 9px, #000 11px);
+  mask: repeating-linear-gradient(68deg, #000 0 7px, rgba(0, 0, 0, 0.55) 8px 9px, #000 11px);
+}
+
+.ledger {
+  grid-area: ledger;
+  align-self: start;
+  padding: calc(var(--u) * 0.8) calc(var(--u) * 1.4) calc(var(--u) * 1);
+  font-size: calc(var(--u) * 0.97);
+}
+
+.ledger h2 {
+  margin: 0;
+}
+
+.ledger dl {
+  display: grid;
+  grid-template-columns: fit-content(62%) 1fr;
+  margin: 0;
+}
+
+.ledger dt, .ledger dd {
+  margin: 0;
+  padding: 0.16em 0 0.1em;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ledger dd {
+  padding-left: 1em;
+  text-align: right;
+}
+
+.end {
+  grid-area: end;
+  display: flex;
+  flex-direction: column;
+  color: #d5d8d4;
+}
+
+.report .closing {
+  font: 600 calc(var(--u) * 1.75)/1.25 var(--typed);
+  text-wrap: balance;
+}
+
+.log {
+  margin: calc(var(--u) * 0.6) 0 calc(var(--u) * 0.8);
+  padding: 0;
+  color: #a0a6a4;
+  font: 500 calc(var(--u) * 0.9)/1.4 var(--printed);
+  list-style: none;
+}
+
+.panel.desk .warmth {
+  margin-top: calc(var(--u) * 0.5);
+  color: #c9ccc8;
+  font: 600 calc(var(--u) * 1.1)/1.3 var(--typed);
+}
+
+.warmth:empty, .log:empty, .onward:empty {
+  display: none;
+}
+
+/* What NEXT leads to. */
+.panel.desk .onward {
+  margin: auto 0 calc(var(--u) * 0.7);
+  color: #c9ccc8;
+  font: 500 calc(var(--u) * 1.02)/1.35 var(--printed);
+}
+
+.end .choices {
+  margin-top: auto;
+}
+
+.end .onward:not(:empty) + .choices {
+  margin-top: 0;
+}
+
+.panel .end .choices button.go.first {
+  flex-grow: 1.6;
+}
+
+.end button.go:not(.first, :hover, :focus-visible) {
+  background: #3a3f3d;
+}
+
+/* The big button is the one Enter presses, wherever the focus is. */
+.end button.go.first {
+  background: var(--red);
+}
+
+.end button.go.first:hover {
+  background: #cb3a2f;
+}
+
+.end button.go:focus-visible {
+  outline: 2px solid #d5d8d4;
+  outline-offset: 2px;
+}
+
+.panel.desk.report.single {
+  grid-template: "head head" auto "files ledger" auto "files end" 1fr / 48fr 30fr;
+  --u: max(9px, min(1.2vw, 2.13vh));
+  width: calc(var(--u) * 80);
+}
+
+.report.single .file {
+  grid-template-columns: calc(var(--u) * 18) 1fr;
+}
+
+/* A window that is tall and narrow gets one column and may scroll. */
+@media (max-aspect-ratio: 5/4) {
+  .screen { --u: max(9px, 1.7vw); }
+  .panel.desk.briefing { grid-template: "strip" auto "map" auto "order" auto / 100%; justify-items: center; }
+  .coupons { flex-wrap: wrap; }
+  .coupons > * { flex-basis: 16%; }
+  .panel.desk.report, .panel.desk.report.single {
+    grid-template: "head" auto "files" auto "ledger" auto "end" auto / 1fr;
+    width: 100vw;
+  }
+  .files { grid-auto-flow: row; }
+}
+
+/* Over the picture while flying: src/ui/guide.js and src/ui/coach.js. The
+ * same white, black edge and fat dots as the display (osd.css). */
+.guide-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  --ink: #fff;
+}
+
+.guide-layer.locked {
+  --ink: #b3281e;
+}
+
+.guide-layer svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  clip-path: inset(var(--clip));
+}
+
+.guide-layer path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: var(--dot);
+}
+
+.guide-layer path.edge {
+  stroke: #000;
+  stroke-width: var(--edge);
+  stroke-linecap: square;
+}
+
+/* This red is darker than the white was, so there is more of it. */
+.guide-layer.locked .corners:not(.edge) {
+  stroke-width: calc(var(--dot) * 1.6);
+}
+
+.guide-layer.locked .corners.edge {
+  stroke-width: calc(var(--dot) * 2.6);
+}
+
+.guide-layer .ring {
+  stroke: #fff;
+  stroke-dasharray: 14 10;
+  opacity: 0.8;
+}
+
+.guide-layer .ring.edge {
+  stroke: #000;
+  stroke-linecap: butt;
+}
+
+/* A point, and an arrow whose tip is on it. */
+.guide-arrow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.guide-arrow canvas {
+  position: absolute;
+  right: 0;
+  top: 0;
+  translate: 0 -50%;
+}
+
+.guide-arrow.marching canvas {
+  animation: guide-march 0.5s steps(2, jump-none) infinite alternate;
+}
+
+@keyframes guide-march {
+  from { translate: 0 -50%; }
+  to { translate: -14% -50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-arrow.marching canvas { animation: none; }
+}
+
+.guide-metres, .guide-line {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.coach {
+  position: absolute;
+}
+
+/* The switches sheet: src/ui/switches.js. Room for the corners of a sheet that
+ * lies crooked, or the panel takes it for too high and draws it smaller. */
+.panel.desk:has(> .switch-sheet) {
+  padding: calc(var(--u) * 0.5) 0;
+}
+
+.switch-sheet {
+  box-sizing: border-box;
+  width: calc(var(--u) * 58);
+  max-width: 100vw;
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 2) calc(var(--u) * 1.4);
+  transform: rotate(-0.3deg);
+}
+
+.switch-sheet .form-no {
+  color: var(--print);
+}
+
+.switch-sheet .sortie {
+  margin: 0 0 calc(var(--u) * 0.5);
+  color: var(--toner);
+  font: 700 calc(var(--u) * 2.4)/1.02 var(--typed);
+}
+
+/* The names of the switches are as wide as the language makes them. */
+.switch-sheet ul {
+  display: grid;
+  grid-template-columns: 1fr minmax(calc(var(--u) * 15), max-content) max-content;
+  column-gap: calc(var(--u) * 1);
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+  list-style: none;
+}
+
+.switch-sheet li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding: calc(var(--u) * 0.45) 0 calc(var(--u) * 0.4);
+  border-bottom: 1px solid var(--rule);
+  font-size: max(12px, calc(var(--u) * 1.2));
+}
+
+.switch-sheet .note, .switch-line .note {
+  display: block;
+  color: var(--print);
+  font: 500 max(11px, calc(var(--u) * 0.88))/1.3 var(--printed);
+}
+
+.switch-sheet .note.lost {
+  color: var(--red);
+}
+
+.switch-sheet .setting {
+  position: relative;
+  padding: 0.12em 0.65em;
+}
+
+.switch-sheet .setting.unset {
+  color: var(--print);
+}
+
+/* The control is where it was learnt: the same red pencil as for an answer. */
+.switch-sheet .setting.live {
+  font-weight: 700;
+}
+
+.switch-sheet .setting.live::before {
+  content: "";
+  position: absolute;
+  inset: -0.25em -0.1em;
+  background: var(--pencil) center / 100% 100% no-repeat;
+}
+
+.switch-sheet li.asking {
+  background: linear-gradient(90deg, transparent, rgba(179, 40, 30, 0.13) 12%, rgba(179, 40, 30, 0.13) 88%, transparent);
+}
+
+.switch-sheet li.asking .setting {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.panel .switch-sheet .options button:not(:disabled), .panel .switch-line .options button {
+  color: var(--toner);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 0.2em;
+}
+
+.panel.desk .switch-sheet .small {
+  margin-top: calc(var(--u) * 0.7);
+  color: var(--print);
+  font: 500 max(11px, calc(var(--u) * 0.9))/1.35 var(--printed);
+}
+
+.panel.desk .switch-sheet .mixes.loud {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.panel .switch-sheet button.go {
+  margin-top: calc(var(--u) * 1);
+}

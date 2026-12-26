@@ -1,0 +1,70 @@
+/* osd.css: the on-screen display layers (src/ui/osd.js) and the picture rows
+ * of the pause menu (src/ui/pause.js). SPDX-License-Identifier: GPL-3.0-or-later */
+
+.osd-layer {
+  position: absolute;
+  inset: 0;
+  /* The overlay rides the same analog link as the picture: never quite
+   * pure white, never quite sharp. */
+  opacity: 0.92;
+}
+
+.osd-text {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The artificial horizon: a zero-size origin that osd.js moves and turns,
+ * with one bar to each side of it. Sizes come from osd.js as variables. */
+.osd-horizon {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.osd-horizon > i {
+  position: absolute;
+  top: calc(var(--osd-thick) / -2);
+  width: var(--osd-length);
+  height: var(--osd-thick);
+  background: #fff;
+  box-shadow: 0 0 0 var(--osd-outline) #000;
+}
+
+.osd-horizon > i:first-child {
+  right: var(--osd-gap);
+}
+
+.osd-horizon > i:last-child {
+  left: var(--osd-gap);
+}
+
+/* Text copy of the display for tools; the canvas is what the player sees. */
+.readout.osd-mirror {
+  display: none;
+}
+
+/* Pause menu: a setting with a value and two small step buttons. */
+.panel .setting-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  margin: 8px 0 0;
+}
+
+.panel .setting-row > span {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid #3a3e3a;
+}
+
+.panel .setting-row > button {
+  width: 44px;
+  margin: 0;
+  text-align: center;
+}
