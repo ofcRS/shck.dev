@@ -1,0 +1,177 @@
+<!doctype html>
+<!-- FPV strike sim. SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A browser FPV drone simulator, and a game against the war. First a washing machine. Then a man, and his file. Contains killing, blood, and paperwork.">
+  <link rel="canonical" href="https://shck.dev/wormbuster/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="WebFPV: Wormbusters Edition">
+  <meta property="og:description" content="A browser FPV drone simulator, and a game against the war. First a washing machine. Then a man, and his file. Contains killing, blood, and paperwork.">
+  <meta property="og:url" content="https://shck.dev/wormbuster/">
+  <meta property="og:image" content="https://shck.dev/wormbuster/7f9f34b921/preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Free software, GPL-3.0-or-later: ./LICENSE.txt, ./NOTICE.txt, and all of its source in ./7f9f34b921/source.zip -->
+  <link rel="license" href="./LICENSE.txt">
+  <link id="source" rel="alternate" type="application/zip" href="./7f9f34b921/source.zip">
+  <title>WebFPV: Wormbusters Edition</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./7f9f34b921/styles.css">
+  <link rel="stylesheet" href="./7f9f34b921/osd.css">
+  <!-- Three.js is vendored and pinned (vendor/three), so the game runs offline. -->
+  <script type="importmap">
+    { "imports": { "three": "./7f9f34b921/vendor/three/three.module.min.js" } }
+  </script>
+  <link rel="modulepreload" href="./7f9f34b921/vendor/three/three.module.min.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/main.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/sim/sim.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/sim/flight.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/sim/link.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/sim/attitude.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/config/rates.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/config/flight.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/input/input.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/input/keyboard.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/input/switches.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/world/terrain.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/targets/hunt.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/targets/people.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/mission/mission.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/mission/ladder.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/mission/guide.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/scene.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/camera.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/spottercam.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/terrainmesh.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/huntscene.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/models.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/project.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/thermal.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/videolook.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/picture.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/audio/audio.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/osd.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/notices.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/pause.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/settings.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/guide.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/coach.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/osdformat.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/calibrate.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/start.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/switches.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/nextbird.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/result.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/i18n/index.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/sim/world.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/sim/upload.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/sim/ground.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/targets/body.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/targets/layout.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/input/gamepad.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/input/mapping.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/input/bindings.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/input/padreader.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/input/switchlearn.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/util/rng.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/world/layout.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/world/heights.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/world/roads.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/world/fields.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/world/villages.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/world/treelines.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/world/trenches.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/world/craters.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/world/carve.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/world/segmentgrid.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/world/launch.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/world/geometry.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/targets/nav.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/targets/route.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/targets/targets.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/mission/blast.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/mission/dossier.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/targets/mind.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/targets/tuning.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/mission/plan.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/mission/hitlocation.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/targets/sight.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/sky.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/frame.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/groundmesh.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/groundmaterial.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/groundtexture.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/roadmesh.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/treemesh.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/weedmesh.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/housemesh.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/peoplemesh.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/vehicles.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/effects.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/tracks.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/littermesh.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/washermesh.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/dronemesh.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/replay.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/replaycam.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/videoshader.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/lens.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/audio/sound.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/horizon.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/osdfont.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/osdink.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/dom.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/choices.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/flags.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/words.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/guideplace.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/input/calibration.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/briefing.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/coupons.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/mugshot.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/i18n/uk.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/i18n/ru.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/world/noise.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/mission/damage.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/palette.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/treeshape.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/meshkit.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/soldiermodel.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/particles.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/soldierpose.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/vehiclemodels.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/marks.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/ui/briefingmap.js">
+  <link rel="modulepreload" href="./7f9f34b921/src/render/soldierparts.js">
+</head>
+<body>
+  <!-- Until the game is there (src/main.js takes it away), or if it never comes. -->
+  <div id="loading" role="status">
+    <b>Wormbusters</b>
+    <p></p>
+  </div>
+  <script>
+    (() => {
+      const TEXTS = {
+        en: ['Loading, about 6 MB. Contains killing, blood, and paperwork. You need a keyboard or a USB radio.', 'It did not load. Reload the page.'],
+        uk: ['Завантажується, близько 6 МБ. Тут убивають, є кров і папери. Потрібна клавіатура або пульт через USB.', 'Не завантажилося. Оновіть сторінку.'],
+        ru: ['Загружается, около 6 МБ. Здесь убивают, есть кровь и бумаги. Нужна клавиатура или пульт по USB.', 'Не загрузилось. Обновите страницу.'],
+      };
+      let code = navigator.language.slice(0, 2);
+      try { code = JSON.parse(localStorage.getItem('fpvstrike.picture.v1')).lang ?? code; } catch { /* A new player. */ }
+      const [loading, failed] = TEXTS[code] ?? TEXTS.en;
+      const line = document.querySelector('#loading p');
+      line.textContent = loading;
+      window.gameFailed = () => { line.textContent = failed; };
+    })();
+  </script>
+  <!-- The 3D picture. -->
+  <div id="view"></div>
+  <!-- On-screen display, drawn over the picture (src/ui/osd.js). -->
+  <div id="osd"></div>
+  <!-- Menus and full screens: pause, calibration, briefing, result. -->
+  <div id="screens"></div>
+  <script type="module" src="./7f9f34b921/src/main.js" onerror="gameFailed()"></script>
+</body>
+</html>

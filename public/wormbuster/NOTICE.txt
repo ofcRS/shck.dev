@@ -1,0 +1,73 @@
+WebFPV: Wormbusters Edition
+Copyright (C) 2026 the authors of WebFPV: Wormbusters Edition
+Licensed under the GNU General Public License, version 3 or (at your option)
+any later version. See LICENSE. There is no warranty.
+
+A fan project, not affiliated with Magyar's Birds or WebFPV. Every person in it
+is invented.
+
+Where the game is published as a web page, its complete source is beside it: the
+link "source code" in the pause menu, source.zip in the folder of the version.
+
+The models (assets/models) are made by the project's own Blender scripts
+(branding/models). The photographs in the reports (assets/pockets) and the key
+art are made with an image model.
+
+This program includes third-party work.
+
+## WebFPVSimulator (vendor/webfpv)
+
+    Upstream    https://github.com/Mathew-Harvey/WebFPVSimulator
+    Commit      51f6269acaaff6557e04560fed47e8bb93ab2efa
+    Licence     GPL-3.0-or-later
+
+    vendor/webfpv/sim.wasm                  the compiled physics module, the
+                                            upstream dist/sim.wasm unchanged
+                                            (sha256 7a2760f2bbe21aea2897cbe6e98dce58
+                                            a42854998ee04a813dc7b6fcb1793b2d)
+    vendor/webfpv/betaflight-default.diff   upstream configs/betaflight-default.diff
+    vendor/webfpv/src/native/               the module's own source, unchanged
+    vendor/webfpv/patches/                  its patches to Betaflight, unchanged
+    vendor/webfpv/scripts/build-wasm.sh     its build script, unchanged
+    vendor/webfpv/LICENSE                   its licence
+
+Every copied file keeps its upstream licence header. Files in src/ and
+tests/ that were derived from WebFPVSimulator code say so in their header:
+src/sim/sim.js, src/sim/world.js, src/render/frame.js, src/config/rates.js.
+They were modified in November and December 2026.
+
+sim.wasm is not rebuilt here. To rebuild it, check out WebFPVSimulator at the
+commit above with its Betaflight submodule and run scripts/build-wasm.sh
+with Emscripten.
+
+## Betaflight (compiled into vendor/webfpv/sim.wasm)
+
+    Upstream    https://github.com/betaflight/betaflight
+    Version     4.5.1
+    Commit      77d01ba3b76a22909d5f09cb0628820141f95eaa
+                (the vendor/betaflight submodule of the WebFPVSimulator
+                commit above)
+    Licence     GPL-3.0
+
+sim.wasm contains Betaflight's flight controller, compiled from that commit
+with the four patches in vendor/webfpv/patches applied. Betaflight's source
+is not copied into this repository; it is the public upstream at that commit.
+
+It also contains the runtime of Emscripten (https://emscripten.org), under the
+MIT licence and the University of Illinois/NCSA licence.
+
+## three.js (vendor/three)
+
+    Upstream    https://github.com/mrdoob/three.js
+    Version     0.170.0 (r170), build/three.module.min.js from the npm
+                package three@0.170.0, unchanged
+    Licence     MIT, Copyright 2010-2024 Three.js Authors
+                (vendor/three/LICENSE)
+
+## Emblem of the Russian Volunteer Corps (src/ui/flags.js)
+
+    Source      Wikimedia Commons, File:Russian Volunteer Corps logo.svg
+    Status      public domain (marked PD-UA-exempt there)
+
+The flag beside "Русский" is this emblem, drawn anew with fewer points,
+white on a field of #003366.
