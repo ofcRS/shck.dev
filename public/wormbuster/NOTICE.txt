@@ -10,8 +10,9 @@ Where the game is published as a web page, its complete source is beside it: the
 link "source code" in the pause menu, source.zip in the folder of the version.
 
 The models (assets/models) are made by the project's own Blender scripts
-(branding/models). The photographs in the reports (assets/pockets) and the key
-art are made with an image model.
+(branding/models). The photographs on the papers (assets/pockets, paid,
+portraits, orders) and the key art are made with an image model; nobody in them
+exists.
 
 This program includes third-party work.
 
