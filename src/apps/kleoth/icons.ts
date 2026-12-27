@@ -1,7 +1,7 @@
 /*! Icons: Lucide 1.96.0 (https://lucide.dev), ISC License, Copyright (c) 2026 Lucide Icons and Contributors.
  * Some of them are derived from Feather, MIT License, Copyright (c) 2013-present Cole Bemis.
  * Both licences in full: /apps/kleoth/icons-license.txt
- * "screen", "back15" and "lyre" are Kleoth's own. */
+ * "screen", "back15", "lyre" and "recordingSign" are Kleoth's own. */
 
 const LUCIDE: Record<string, string> = {
   sidebar: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
@@ -41,5 +41,9 @@ export const icon = (name: string, size = 16, weight = 1.7): string =>
   `<svg class="i" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${weight}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE[name] ?? OWN[name]}</svg>`;
 
 /** Kleoth's mark, as it stands in the menu bar. */
-export const lyre = (recording: boolean): string =>
-  `<svg height="17" viewBox="25 0 ${recording ? 250 : 206} 266" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M69 45C54 46 48 30 55 22 65 10 86 20 91 40 99 70 82 100 73 132 65 160 75 181 94 181 106 181 110 171 105 162L151 162C146 171 150 181 162 181 181 181 191 160 183 132 174 100 157 70 165 40 170 20 191 10 201 22 208 30 202 46 187 45 179 44 177 35 181 31 169 36 171 61 182 87 191 110 210 143 207 169 204 195 187 213 157 223 157 232 164 237 176 238L176 246 80 246 80 238C92 237 99 232 99 223 69 213 52 195 49 169 46 143 65 110 74 87 85 61 87 36 75 31 79 35 77 44 69 45Z"/><path stroke-width="11" d="M78 63H178"/><path stroke-width="7" d="M108 67V162M128 67V162M148 67V162"/>${recording ? '<circle cx="228" cy="216" r="44" fill="#ff3b30" stroke="none"/>' : ''}</svg>`;
+export const lyre =
+  `<svg height="17" viewBox="25 0 206 266" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M69 45C54 46 48 30 55 22 65 10 86 20 91 40 99 70 82 100 73 132 65 160 75 181 94 181 106 181 110 171 105 162L151 162C146 171 150 181 162 181 181 181 191 160 183 132 174 100 157 70 165 40 170 20 191 10 201 22 208 30 202 46 187 45 179 44 177 35 181 31 169 36 171 61 182 87 191 110 210 143 207 169 204 195 187 213 157 223 157 232 164 237 176 238L176 246 80 246 80 238C92 237 99 232 99 223 69 213 52 195 49 169 46 143 65 110 74 87 85 61 87 36 75 31 79 35 77 44 69 45Z"/><path stroke-width="11" d="M78 63H178"/><path stroke-width="7" d="M108 67V162M128 67V162M148 67V162"/></svg>`;
+
+/** What stands there instead while something is recorded: a ring with a dot, in the bar's own colour. */
+export const recordingSign =
+  `<svg width="17" height="17" viewBox="0 0 17 17" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.8" stroke="currentColor" stroke-width="1.4"/><circle cx="8.5" cy="8.5" r="2.8" fill="currentColor"/></svg>`;

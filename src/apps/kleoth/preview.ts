@@ -2,7 +2,7 @@
    its style nor its keys reach the page around it. Nothing is requested, recorded or stored. */
 
 import css from './preview.css?inline';
-import { icon, lyre } from './icons';
+import { icon, lyre, recordingSign } from './icons';
 import { CALL, DICTATIONS, MEETINGS, RECORDINGS, REPEATING, TODAY, type Dictation, type Meeting, type Recording, type Written } from './data';
 import cafe from './covers/cafe.webp?url';
 import cafeSmall from './covers/cafe-thumb.webp?url';
@@ -279,8 +279,8 @@ class KleothPreview extends HTMLElement {
     this.meetings = this.meetings.filter((m) => m.id !== 'call');
     this.goTo('all');
     Object.assign(this, { isCalling: true, callSeconds: seconds, page: 'call', isMenuOpen: false, listOnPhone: false, openSections: { checked: false, last: false } });
-    this.levels = [[], []];
-    for (let i = 0; i < 90; i++) this.level();
+    this.levels = [Array(90).fill(0), Array(90).fill(0)];
+    if (seconds) for (let i = 0; i < 90; i++) this.level();
     this.renderAll();
   }
   private endCall() { this.isCalling = false; this.callSeconds = this.meeting('call')?.seconds ?? 0; if (this.page !== 'meeting') this.page = 'meeting'; }
@@ -389,7 +389,7 @@ class KleothPreview extends HTMLElement {
     win.innerHTML = PHONE.matches
       ? `<div class="body">${this.view === 'dictations' ? this.dictationsPage() : this.view === 'recordings' ? this.recordingPage() : this.listOnPhone ? this.list() : (this.page === 'call' ? '' : this.strip()) + this.meetingPage()}</div>`
       : `<div class="body"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>${this.side()}${this.view === 'dictations' ? this.dictationsPage() : this.view === 'recordings' ? this.recordingsList() + this.recordingPage() : this.list() + this.meetingPage()}</div>`;
-    this.$('.menubar').innerHTML = `<button class="lyre ${this.isMenuOpen ? 'on' : ''}" data-do="popover" aria-label="Kleoth in the menu bar" aria-expanded="${this.isMenuOpen}">${lyre(this.isCalling)}</button><span>Tue Dec 22</span><span data-now>${this.now}</span>`;
+    this.$('.menubar').innerHTML = `<button class="lyre ${this.isMenuOpen ? 'on' : ''}" data-do="popover" aria-label="Kleoth in the menu bar" aria-expanded="${this.isMenuOpen}">${this.isCalling ? recordingSign : lyre}</button><span>Tue Dec 22</span><span data-now>${this.now}</span>`;
     this.$('.pop-place').innerHTML = this.isMenuOpen ? this.menuWindow() : '';
     if (this.panel) this.renderPanel();
 
@@ -519,7 +519,7 @@ class KleothPreview extends HTMLElement {
     const side = (name: string, from: string) => `<div class="lane"><span><b>${name}</b>${from}</span><canvas aria-hidden="true"></canvas></div>`;
     return `<article class="pane call" aria-label="${CALL.title}"><div class="sc" tabindex="${PHONE.matches ? -1 : 0}" role="region" aria-label="The call"><div class="pad"><h1>${CALL.title}</h1><div class="facts">${joined([`Since ${clock(CALL.since)}`, CALL.app, CALL.people.join(', ')])}</div>
       ${saving ? '<p class="saving">Saving…</p>' : `<div class="time"><span data-clock>${time(this.callSeconds)}</span><button class="stop" data-do="stop-call">${icon('stop', 12)}Stop</button></div>${side('You', CALL.microphone)}${side('Them', CALL.app)}`}
-      ${part('checked', 'Checked during this call', this.callSeconds > CALL.checked.at || saving ? '1 answer' : 'Press ⌥⌘A to check something', this.callSeconds > CALL.checked.at || saving ? `<p class="checked"><span class="at">${time(CALL.checked.at)}</span><b>${CALL.checked.answer}</b><span>${CALL.checked.more}</span></p>` : '')}
+      ${this.callSeconds < CALL.checked.at ? '<section><p class="ask">Press ⌥⌘A to check something</p></section>' : part('checked', 'Checked during this call', '1 answer', `<p class="checked"><span class="at">${time(CALL.checked.at)}</span><b>${CALL.checked.answer}</b><span>${CALL.checked.more}</span></p>`)}
       ${last ? part('last', 'Last time: yesterday', '', `<p>${esc(last.tldr!)}</p><h3>Open tasks</h3><ul class="plain-list">${last.tasks!.filter((t) => !t.done).map((t) => `<li>${t.owner === 'You' ? '' : `${t.owner}: `}${esc(t.text)}</li>`).join('') || '<li>No open tasks.</li>'}</ul>`) : ''}</div></div></article>`;
   }
 
