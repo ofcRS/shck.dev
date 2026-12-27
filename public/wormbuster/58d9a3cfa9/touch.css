@@ -1,0 +1,878 @@
+/* touch.css: glass. The two sticks and the buttons over the picture
+ * (src/ui/touchsticks.js), the picture that asks to turn the phone
+ * (src/ui/phone.js), and the paper on a phone, where everything there is to press
+ * is at least as big as a thumb. Whoever has a mouse sees none of it.
+ * SPDX-License-Identifier: GPL-3.0-or-later */
+
+/* A finger on the picture is a thumb on a stick: the browser keeps out of it. */
+#touch {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#touch.live {
+  pointer-events: auto;
+}
+
+.touch-inset {
+  position: absolute;
+  visibility: hidden;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* Drawn as the display is: white, a black edge, never quite pure. */
+.touch-stick, .touch-button {
+  position: absolute;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.touch-stick {
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.touch-stick svg {
+  position: absolute;
+  left: calc(var(--ring) * -1.6);
+  top: calc(var(--ring) * -1.6);
+  width: calc(var(--ring) * 3.2);
+  height: calc(var(--ring) * 3.2);
+  overflow: visible;
+}
+
+.touch-stick * {
+  fill: none;
+  stroke-linecap: square;
+}
+
+.touch-stick .ink {
+  stroke: #fff;
+  stroke-width: 0.32;
+}
+
+.touch-stick .edge {
+  stroke: #000;
+  stroke-width: 0.85;
+}
+
+.touch-stick .full {
+  fill: #fff;
+}
+
+.touch-stick .height, .touch-stick .way {
+  stroke: #fff;
+  stroke-width: 0.5;
+}
+
+/* How high the throttle is; on the right there is nothing to mark. */
+.touch-stick.right .height, .touch-stick .way {
+  display: none;
+}
+
+.touch-stick .height {
+  opacity: 0.55;
+}
+
+/* A stick waits there faintly, and is plain to see under a thumb. */
+.drawn .touch-stick {
+  opacity: 0.34;
+}
+
+.drawn .touch-stick.held {
+  opacity: 0.85;
+}
+
+.drawn .touch-stick[data-way]:not([data-way=""]), .drawn.calls .touch-stick {
+  opacity: 0.95;
+}
+
+.touch-stick .way {
+  stroke-width: 1;
+  animation: touch-way 0.9s ease-in-out infinite alternate;
+}
+
+[data-way="up"] .way.up, [data-way="down"] .way.down, [data-way="left"] .way.left, [data-way="right"] .way.right,
+[data-way="sides"] .way:is(.left, .right), [data-way="updown"] .way:is(.up, .down), [data-way="all"] .way {
+  display: inline;
+}
+
+@keyframes touch-way {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+/* And with no thumb on it, how that is done. Units of the ring's own drawing. */
+.touch-stick:not(.held) .dot {
+  animation: none 1.8s ease-in-out infinite;
+}
+
+[data-way="up"] .dot { --to: 0 -8px; }
+[data-way="down"] .dot { --to: 0 8px; }
+[data-way="left"] .dot { --to: -8px 0; }
+[data-way="right"] .dot { --to: 8px 0; }
+
+.touch-stick:not(.held):is([data-way="up"], [data-way="down"], [data-way="left"], [data-way="right"]) .dot {
+  animation-name: touch-push;
+}
+
+.touch-stick:not(.held)[data-way="sides"] .dot {
+  animation-name: touch-sides;
+}
+
+.touch-stick:not(.held)[data-way="all"] .dot {
+  animation-name: touch-round;
+  animation-duration: 3.2s;
+}
+
+@keyframes touch-push {
+  0%, 15% { translate: 0 0; }
+  50%, 75% { translate: var(--to); }
+  90%, 100% { translate: 0 0; }
+}
+
+@keyframes touch-sides {
+  0%, 100% { translate: -6px 0; }
+  50% { translate: 6px 0; }
+}
+
+@keyframes touch-round {
+  0%, 100% { translate: 0 0; }
+  15% { translate: 0 -6px; }
+  38% { translate: 6px 0; }
+  62% { translate: 0 6px; }
+  85% { translate: -6px 0; }
+}
+
+/* A thumb that holds the throttle covers these, and they are not for it. */
+.drawn .touch-stick.left.held ~ .touch-button:is([data-action="mode"], [data-action="giveup"]):not(.pressed, .wanted) {
+  opacity: 0.3;
+}
+
+.touch-button {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: none;
+}
+
+.live.drawn .touch-button {
+  pointer-events: auto;
+}
+
+.drawn .touch-button {
+  opacity: 0.86;
+}
+
+.touch-button canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* What one does in a hurry has a rim, so that the eye finds it from the side. */
+.touch-button.big canvas {
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px #000, inset 0 0 0 1.5px #000;
+}
+
+.touch-button.on canvas, .touch-button.pressed canvas {
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.touch-button.pressed:not(.on) canvas {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.drawn .touch-button.wanted {
+  opacity: 1;
+  animation: touch-wanted 0.45s steps(2, jump-none) infinite alternate;
+}
+
+@keyframes touch-wanted {
+  from { background: radial-gradient(circle, rgba(179, 40, 30, 0.95) 68%, transparent 70%); }
+  to { background: radial-gradient(circle, rgba(179, 40, 30, 0.35) 68%, transparent 70%); }
+}
+
+.touch-button:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .touch-stick .way, .touch-stick .dot, .drawn .touch-button.wanted { animation: none !important; }
+  .drawn .touch-button.wanted { background: radial-gradient(circle, rgba(179, 40, 30, 0.95) 68%, transparent 70%); }
+}
+
+/* The phone is upright: nothing else on the screen. */
+.turn {
+  display: none;
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: radial-gradient(ellipse at 50% 35%, #2b2e2d, #141616 78%);
+  color: #d9dcd8;
+  font: 600 20px/1.3 "Courier Prime", "Courier New", Courier, monospace;
+}
+
+.turn p {
+  margin: 0;
+}
+
+.turn .stuck {
+  max-width: 17em;
+  min-height: 2.6em;
+  color: #a0a6a4;
+  font-size: 16px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Only for whom it does not turn. */
+.turn .later {
+  animation: turn-stuck 0.4s 5s both;
+}
+
+@keyframes turn-stuck {
+  from { opacity: 0; }
+}
+
+.turn svg {
+  width: 180px;
+  fill: none;
+  stroke: #d9dcd8;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.turn .round {
+  stroke: #cb3a2f;
+}
+
+.turn .held {
+  transform-origin: 60px 60px;
+  animation: turn-over 2.6s ease-in-out infinite;
+}
+
+@keyframes turn-over {
+  0%, 20% { transform: rotate(0); }
+  55%, 85% { transform: rotate(-90deg); }
+  100% { transform: rotate(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turn .held { animation: none; }
+}
+
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 600px) {
+  .turn { display: flex; }
+}
+
+/* ---- Whatever is worked with fingers. ---- */
+
+@media (pointer: coarse) {
+  html, body {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    overscroll-behavior: none;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Paper may be pushed up and down, and nothing else may be. */
+  .panel, .panel * {
+    touch-action: pan-y;
+  }
+
+  .panel {
+    overscroll-behavior: contain;
+  }
+
+  /* What a fold opens is not to come up under the big button, nor under the head. */
+  .panel.desk {
+    scroll-padding: 8px 0 12px;
+  }
+
+  /* There is no such key. */
+  .panel kbd {
+    display: none;
+  }
+
+  /* The big button has the focus for whoever has a keyboard as well; it is not one
+   * that has been chosen. Pressed, it looks it. */
+  .panel :is(.pause-sheet, .start-sheet, .order-sheet, .end) button.go:focus-visible {
+    outline: none;
+  }
+
+  .panel .pause-sheet button.go.first:is(:hover, :focus-visible), .panel :is(.start-sheet, .order-sheet) button.go:is(:hover, :focus-visible) {
+    background: var(--red);
+  }
+
+  .panel.slip button.go:not(.quiet) {
+    background: var(--red);
+  }
+
+  .panel button.go:active {
+    filter: brightness(0.8);
+  }
+
+  .panel .options button:hover {
+    text-decoration: none;
+  }
+
+  /* The question stands in line with its answers. */
+  .form.choices-form dt, .form.choices-form dd {
+    min-height: 44px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .form.choices-form dt {
+    line-height: 41px;
+  }
+
+  .form.choices-form dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .choices-form .note {
+    flex-basis: 100%;
+    padding: 0 0 0.5em;
+  }
+
+  .screen {
+    --corner: 56px;
+  }
+
+  .fold > summary, .panel .coupon, .panel .stamp, .panel .options button {
+    min-height: 44px;
+  }
+
+  .fold > summary, .options {
+    align-items: center;
+  }
+
+  /* The axes are one line of text, which a grid would press into its first column. */
+  .axes {
+    display: block;
+    white-space: pre-wrap;
+  }
+
+  .options button.ringed::before {
+    inset: 15% -0.05em;
+  }
+
+  .corner {
+    top: env(safe-area-inset-top);
+    /* Its own padding is 14. */
+    right: calc(max(14px, env(safe-area-inset-right)) - 14px);
+  }
+
+  .pushed-up .corner {
+    visibility: hidden;
+  }
+
+  .corner .language {
+    padding: 14px;
+  }
+
+  .languages button {
+    min-height: 48px;
+  }
+
+  .form.thumbs dt {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--toner);
+  }
+
+  .form.thumbs svg {
+    height: 1.35em;
+  }
+}
+
+/* ---- Paper on a phone that lies on its side. ---- */
+
+@media (pointer: coarse) and (max-height: 500px) {
+  .screen {
+    --u: 9px;
+    --thumb: 44px;
+    --corner: 52px;
+    /* As far in as the camera and the round corners of the glass want it. */
+    --left: max(14px, env(safe-area-inset-left));
+    --right: max(14px, env(safe-area-inset-right));
+    --foot: max(10px, env(safe-area-inset-bottom));
+  }
+
+  .panel.desk {
+    max-height: 100%;
+    zoom: 1;
+  }
+
+  .panel.desk .form-no, .form-no {
+    font-size: 11px;
+  }
+
+  .panel button.go {
+    min-height: 48px;
+  }
+
+  .fold > summary {
+    min-height: var(--thumb);
+    align-items: center;
+    padding: 0;
+    font-size: 13px;
+  }
+
+  .panel .options button {
+    min-height: var(--thumb);
+    padding: 0 0.8em;
+    font-size: 14px;
+  }
+
+  .choices-form .note {
+    font-size: 12px;
+  }
+
+  .panel.desk:is(.start, .briefing, .report) {
+    scroll-padding-bottom: 76px;
+  }
+
+  .panel.desk.pause {
+    scroll-padding-top: 68px;
+  }
+
+  /* The strip and the stamps under it. */
+  .strips {
+    gap: 5px;
+  }
+
+  .coupons > .cover {
+    display: none;
+  }
+
+  .panel .coupon {
+    min-height: var(--thumb);
+    align-items: center;
+    justify-content: center;
+    padding: 0 3px;
+  }
+
+  .panel .coupon.open-hunt {
+    padding: 0 8px;
+  }
+
+  .coupon.open-hunt b {
+    line-height: 1.2;
+  }
+
+  .coupon.open-hunt.in-hand > b::before {
+    inset: -0.4em -0.5em -0.35em;
+  }
+
+  .coupon .heat {
+    position: static;
+    margin-top: 3px;
+  }
+
+  .heat i {
+    width: 4px;
+    height: 7px;
+  }
+
+  .coupon.in-hand::before {
+    left: calc(50% - 15px);
+    top: calc(50% - 15px);
+    width: 30px;
+    height: 29px;
+  }
+
+  .panel .coupon.punched {
+    -webkit-mask: radial-gradient(circle at calc(100% - 9px) 9px, transparent 4.5px, #000 5px);
+    mask: radial-gradient(circle at calc(100% - 9px) 9px, transparent 4.5px, #000 5px);
+  }
+
+  .panel .stamp {
+    width: 58px;
+    height: 46px;
+  }
+
+  /* The slip before a sortie. */
+  .panel.desk.start {
+    gap: 9px;
+    padding: 8px var(--right) var(--foot) var(--left);
+  }
+
+  .start-sheet {
+    width: 372px;
+    padding: 10px 16px 14px;
+  }
+
+  .start-sheet .sortie {
+    margin-top: 2px;
+    font-size: 25px;
+  }
+
+  .panel.desk .start-sheet .intel {
+    margin: 6px 0 8px;
+    font-size: 14.5px;
+    line-height: 1.25;
+  }
+
+  .start-sheet .mugshot {
+    top: 26px;
+    right: -58px;
+    width: 126px;
+  }
+
+  .start-sheet .form {
+    font-size: 13px;
+  }
+
+  .panel :is(.start-sheet, .order-sheet) .options {
+    gap: 0;
+  }
+
+  .panel :is(.start-sheet, .order-sheet) .options button {
+    padding: 0 0.6em;
+    font-size: 13px;
+  }
+
+  .panel .start-sheet button.go, .panel .order-sheet button.go {
+    margin-top: 6px;
+    font-size: 17px;
+  }
+
+  /* However long the paper gets, there is a way off it. */
+  .panel .start-sheet button.go, .panel .order-sheet button.go {
+    position: sticky;
+    /* From the edge of the window, and not of its padding. */
+    bottom: calc(10px - var(--foot));
+    box-shadow: 0 10px var(--sheet), 0 -8px var(--sheet);
+  }
+
+  .panel.desk .home {
+    padding: 0 0 6px;
+    color: var(--print);
+    font: 500 12px/1.3 var(--printed);
+  }
+
+  /* The pause. */
+  .panel.desk.pause {
+    padding: 8px var(--right) var(--foot) var(--left);
+  }
+
+  .pause-sheet {
+    width: min(560px, 100vw - 2 * max(14px, env(safe-area-inset-left), env(safe-area-inset-right)));
+    padding: 12px 18px 12px;
+  }
+
+  .pause-sheet .sortie {
+    margin-bottom: 8px;
+    font-size: 21px;
+  }
+
+  .pause-sheet .form {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+
+  /* The way back into the air, however far down the settings one is. */
+  .panel .pause-sheet button.go.first {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    font-size: 17px;
+    box-shadow: 0 -10px var(--sheet), 0 8px var(--sheet);
+  }
+
+  .panel .choices button.go {
+    font-size: 13px;
+  }
+
+  .pause-sheet .choices {
+    margin-top: 10px;
+  }
+
+  .pause-sheet .choices + .fold {
+    margin-top: 8px;
+  }
+
+  .pause-sheet .fold .form, .pause-sheet .fold .form.thumbs {
+    font-size: 13px;
+  }
+
+  .pause-sheet .fold .form:not(.thumbs) {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .form.thumbs {
+    grid-template-columns: max-content 1fr max-content 1fr;
+    font-size: 13px;
+  }
+
+  .panel.desk .reminder {
+    font-size: 12px;
+  }
+
+  /* The order: the paper first, the map beside it, both as they come. */
+  .panel.desk.briefing {
+    grid-template: "strip strip" auto "map order" auto / minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 9px 14px;
+    min-height: 100%;
+    padding: 8px var(--right) var(--foot) var(--left);
+  }
+
+  .map-sheet {
+    padding: 6px;
+  }
+
+  .brief-map {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .order-sheet {
+    width: auto;
+    padding: 10px 14px 12px;
+  }
+
+  .panel.desk .order-sheet .intel {
+    margin: 6px 0 8px;
+    font-size: 15px;
+  }
+
+  .order-sheet > .form, .order-sheet .choices-form {
+    font-size: 13px;
+  }
+
+  /* Between two birds. */
+  .panel.paper.slip {
+    width: min(480px, 100vw - 28px);
+    margin-bottom: max(14px, env(safe-area-inset-bottom));
+    padding: 12px 16px;
+  }
+
+  .slip .count {
+    font-size: 19px;
+  }
+
+  .panel.paper .remark {
+    margin: 0.3em 0 0.8em;
+    font-size: 14px;
+  }
+
+  /* The report: what is on the bare table stays at the foot of the window. */
+  .panel.desk.report, .panel.desk.report.single {
+    --u: 9.5px;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    padding: 10px var(--right) var(--foot) var(--left);
+  }
+
+  /* One under the other, and the way on at the foot of the window from the first. */
+  .panel.desk.report, .panel.desk.report.single {
+    display: block;
+  }
+
+  .report .files {
+    gap: 14px;
+    margin: 10px 0 12px;
+  }
+
+  .report .end {
+    display: contents;
+  }
+
+  .end .choices, .end .onward:not(:empty) + .choices {
+    position: sticky;
+    z-index: 2;
+    bottom: calc(-1 * var(--foot));
+    margin: 10px 0 0;
+    padding: 6px 0 var(--foot);
+    background: #1c1f1e;
+    box-shadow: 0 0 0 4px #1c1f1e;
+  }
+
+  .report .closing, .panel.desk .warmth, .panel.desk .onward {
+    color: #d5d8d4;
+  }
+
+  .report .file, .report.single .file {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 8px 12px;
+  }
+
+  /* Files side by side, and the lists under them. */
+  .report .files.crowd {
+    grid-template: auto / repeat(2, minmax(0, 1fr));
+  }
+
+  .report .files.crowd > .file.roll {
+    display: block;
+    grid-area: auto / 1 / auto / -1;
+    padding-bottom: 12px;
+  }
+
+  .report .files.crowd > .inventory {
+    order: -1;
+  }
+
+  .roll ol {
+    columns: 2;
+    column-gap: 24px;
+  }
+
+  .roll li {
+    break-inside: avoid;
+    padding: 0.4em 0 0.3em;
+  }
+
+  .report.single .file {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+
+  .photo.portrait {
+    width: 60px;
+    margin-right: 10px;
+  }
+
+  .report.single .photo.portrait {
+    width: 84px;
+  }
+
+  .report-head, .report.single .report-head {
+    padding-right: var(--corner);
+  }
+
+  .file {
+    padding: 12px 12px 4px;
+  }
+
+  .panel.desk .who {
+    font-size: 17px;
+  }
+
+  .panel.desk .about, .panel.desk .ending, .inside blockquote, .report .file.inventory {
+    font-size: 13px;
+  }
+
+  .panel.desk .ending {
+    font-size: 14.5px;
+  }
+
+  .about i, .inside cite, .file.roll h2, .log, .panel.desk .onward, .inside .form dt {
+    font-size: 11px;
+  }
+
+  .inside .form dd, .ledger, .roll ol {
+    font-size: 12px;
+  }
+
+  .report .closing {
+    font-size: 16px;
+  }
+
+  /* The switches of a radio. */
+  .panel.desk:has(> .switch-sheet) {
+    padding: 8px var(--right) var(--foot) var(--left);
+  }
+
+  .switch-sheet {
+    width: 100%;
+    padding: 12px 16px;
+  }
+
+  .switch-sheet .setting.live::before {
+    inset: -0.25em -0.1em;
+  }
+
+  /* The sticks of one. */
+  .panel:not(.desk, .paper) {
+    max-height: 100%;
+    box-sizing: border-box;
+    overflow: auto;
+    padding: 14px 20px;
+  }
+
+  .panel:not(.desk, .paper) button {
+    min-height: 48px;
+  }
+}
+
+/* A tablet held upright: one sheet under the other, and the way on stays in sight. */
+@media (pointer: coarse) and (min-width: 601px) and (max-aspect-ratio: 5/4) {
+  .panel.desk.report, .panel.desk.report.single {
+    padding: 14px 18px;
+  }
+
+  .report .files, .report .files.crowd {
+    grid-template: auto / 1fr;
+  }
+
+  .report .files.crowd > .file.roll {
+    grid-area: auto;
+  }
+
+  .report .files.crowd > .inventory {
+    order: -1;
+  }
+
+  .roll ol {
+    columns: 2;
+    column-gap: 28px;
+  }
+
+  .roll li {
+    break-inside: avoid;
+  }
+
+  .report .end {
+    display: contents;
+  }
+
+  .end .choices, .end .onward:not(:empty) + .choices {
+    position: sticky;
+    z-index: 2;
+    bottom: -14px;
+    margin: 0;
+    padding: 8px 0 14px;
+    background: #1c1f1e;
+  }
+
+  .panel.desk .order-sheet button.go {
+    position: sticky;
+    z-index: 2;
+    bottom: 8px;
+  }
+}
