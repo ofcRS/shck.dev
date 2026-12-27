@@ -1,0 +1,99 @@
+---
+/* The clickable preview of Kleoth: the row of buttons in the site's style, and the app itself in
+   <kleoth-preview> (src/apps/kleoth), which is loaded when it comes near the screen. */
+const scenes = [
+  ['meeting', 'Meeting', 'A page opens on a band of its cover. Click in the window and scroll up for the whole picture.', 'One part of the app at a time. On a Mac the list stands beside the page.'],
+  ['search', 'Search', '⌘K searches meetings, dictations and screen recordings.', 'Searches meetings, dictations and screen recordings.'],
+  ['call', 'A call', 'While a call is recorded: the time, both sides, and what was said last time.'],
+  ['dictations', 'Dictations', 'Every dictation is kept as text. Click one to see what was heard.'],
+  ['menu', 'Menu bar', 'What a click on the lyre in the menu bar opens.'],
+];
+---
+
+<div class="stage">
+  <div class="scenes" role="group" aria-label="Parts of the app">
+    {scenes.map(([id, name], i) => (
+      <button type="button" data-scene={id} aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>
+    ))}
+  </div>
+  <div class="caption">
+    <p aria-live="polite">{scenes.map(([id, , text, onPhone], i) => <span data-for={id} hidden={i > 0}>{onPhone ? <><span class="wide">{text}</span><span class="phone">{onPhone}</span></> : text}</span>)}</p>
+    <button type="button" class="theme">Show it dark</button>
+  </div>
+  <a class="skip" href="#after-preview">Skip the preview</a>
+  <kleoth-preview><p>Loading the preview…</p></kleoth-preview>
+  <noscript>
+    <style>.scenes, .caption, .skip, kleoth-preview { display: none !important; }</style>
+    <p class="noscript">The preview needs JavaScript. Pictures of the app are in the <a href="https://github.com/ofcRS/kleoth#readme">README</a>.</p>
+  </noscript>
+  <p class="note" id="after-preview" tabindex="-1">This is a preview made for this page, not the app itself. The meetings and people are invented. It records nothing and plays no sound.</p>
+</div>
+
+<style>
+  .stage { margin-top: 34px; }
+  .scenes { display: flex; border: 1px solid var(--rule); background: var(--paper); }
+  .scenes button { flex: 1 1 auto; padding: 11px 14px 10px; font: 500 14px/1.3 var(--sans); color: var(--ink); background: none; border: 0; border-left: 1px solid var(--rule); cursor: pointer; }
+  .scenes button:first-child { border-left: 0; }
+  .scenes button:hover { box-shadow: inset 0 -3px 0 var(--signal); }
+  .scenes button[aria-pressed='true'] { background: var(--signal); }
+  .caption { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 10px 0 12px; font-size: 13.5px; color: var(--gray); }
+  .phone { display: none; }
+  .theme { flex: none; padding: 0; font: 500 13.5px/1.5 var(--sans); color: var(--ink); background: none; border: 0; cursor: pointer; }
+  .theme:hover { box-shadow: inset 0 -0.5em 0 var(--signal); }
+  .stage :is(button, a):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .skip { position: absolute; z-index: 40; padding: 8px 14px; background: var(--ink); color: var(--paper); font-size: 14px; }
+  .skip:not(:focus) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+
+  /* as wide as the browser, and as high as it will be before it is loaded: 82px = the menu bar and the desk around the window */
+  kleoth-preview { display: block; margin-inline: calc(50% - 50vw); min-height: calc(clamp(520px, 100svh - 130px, 760px) + 82px); background: #cfd6d5; }
+  kleoth-preview > p { padding: 60px 20px; text-align: center; color: var(--gray); }
+  .note { margin: 12px 0 0; }
+  .note:focus { outline: none; }
+  .noscript { padding: 20px 0; }
+  .noscript a { color: var(--ink); }
+  @media (prefers-color-scheme: dark) { kleoth-preview { background: #12181a; } }
+  @media (max-width: 719px) {
+    kleoth-preview { min-height: 0; }
+    kleoth-preview:not(:defined) { min-height: 790px; }
+    .wide { display: none; }
+    .phone { display: inline; }
+  }
+  @media (max-width: 620px) {
+    .scenes button { padding: 12px 4px 11px; font-size: 13px; }
+  }
+</style>
+
+<script>
+  import type { KleothPreview, Scene } from '../apps/kleoth/preview';
+
+  const preview = document.querySelector('kleoth-preview') as KleothPreview;
+  const scenes = [...document.querySelectorAll<HTMLButtonElement>('[data-scene]')];
+  const theme = document.querySelector<HTMLButtonElement>('.theme')!;
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+
+  let loading: Promise<unknown> | undefined;
+  const load = () => (loading ??= import('../apps/kleoth/preview'));
+  const near = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    near.disconnect();
+    load();
+  }, { rootMargin: '300px' });
+  near.observe(preview);
+
+  const mark = (scene: string) => {
+    for (const button of scenes) button.setAttribute('aria-pressed', String(button.dataset.scene === scene));
+    for (const text of document.querySelectorAll<HTMLElement>('[data-for]')) text.hidden = text.dataset.for !== scene;
+  };
+  for (const button of scenes) button.addEventListener('click', async () => {
+    await load();
+    preview.show(button.dataset.scene as Scene);
+  });
+  // What is clicked inside the preview moves the mark too.
+  preview.addEventListener('scene', (event) => mark((event as CustomEvent<string>).detail));
+
+  const isDark = () => (preview.getAttribute('theme') ?? (dark.matches ? 'dark' : 'light')) === 'dark';
+  const name = () => { theme.textContent = isDark() ? 'Show it light' : 'Show it dark'; };
+  theme.addEventListener('click', () => { preview.setAttribute('theme', isDark() ? 'light' : 'dark'); name(); });
+  dark.addEventListener('change', name);
+  name();
+</script>
