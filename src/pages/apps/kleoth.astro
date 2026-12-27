@@ -1,0 +1,122 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import KleothPreview from '../../components/KleothPreview.astro';
+
+const repo = 'https://github.com/ofcRS/kleoth';
+const description = 'Kleoth is an open-source Mac app for dictation, meeting notes and screen recording. Download it, or click through a preview.';
+
+// The latest release, read from the feed like on the home page.
+let releases: any[] = [];
+try {
+  releases = (await getCollection('releases_kleoth' as any)) as any[];
+} catch {}
+const latest = releases
+  .map((e) => ({ version: String(e.data.title ?? e.id).match(/\d+\.\d+\.\d+/)?.[0], date: e.data.updated ?? e.data.published }))
+  .filter((r) => r.version && r.date)
+  .sort((a, b) => new Date(b.date).valueOf() - new Date(a.date).valueOf())[0];
+---
+
+<Base title="Kleoth" description={description} ogImage="/og/apps/kleoth.png">
+  <h1>Kleoth</h1>
+  <p class="intro">An open-source Mac app for <b>dictation</b>, <b>meeting notes</b> and <b>screen recording</b>. It sits in the menu bar.</p>
+  <p class="get">
+    <a class="download" href={`${repo}/releases/latest`}>Download</a>
+    <a class="source" href={repo}>Source on GitHub</a>
+    {latest && <span class="meta">v{latest.version}, {new Date(latest.date).toISOString().slice(0, 10)}</span>}
+  </p>
+  <p class="note">macOS 14.4 or later, Apple silicon. Free, Apache-2.0 license.</p>
+
+  <KleothPreview />
+
+  <h2>What it does</h2>
+  <dl class="facts">
+    <div><dt>Dictation</dt><dd>Hold fn+shift, speak, let go. The text is cleaned up and pasted into the app you are in. It needs an ElevenLabs key: the sound goes to ElevenLabs.</dd></div>
+    <div><dt>Meetings</dt><dd>Records your microphone and the sound of the call. No bot joins the call. The meeting is transcribed on your Mac, and an AI you choose writes a summary with tasks.</dd></div>
+    <div><dt>Screen recording <small>beta</small></dt><dd>Records a display or a part of it, with the sound of the Mac and your microphone, as an MP4, and transcribes it on your Mac. No trimming, sharing or export yet.</dd></div>
+  </dl>
+
+  <h2>What you need</h2>
+  <div class="text">
+    <p>A Mac with Apple silicon and macOS 14.4 or later. The speech model for meetings is downloaded once, about 626 MB.</p>
+    <p>Meetings and screen recordings need no API key. For summaries you need one of these: Claude Code, Codex, a local server such as Ollama or LM Studio, or an OpenRouter key. Without one you get transcripts only.</p>
+  </div>
+
+  <h2>The first launch</h2>
+  <div class="text">
+    <p>Kleoth is not notarized by Apple, so macOS blocks the first launch. Drag it from the DMG to Applications, then allow it once:</p>
+    <ul>
+      <li><b>macOS 15 or later:</b> open Kleoth and click Done on the warning. In System Settings → Privacy & Security, click Open Anyway next to Kleoth, and confirm.</li>
+      <li><b>macOS 14:</b> in Applications, right-click Kleoth, choose Open, then click Open.</li>
+    </ul>
+    <p>When macOS asks about the Keychain, click Always Allow. Kleoth keeps its settings and keys there. macOS asks again after each update.</p>
+  </div>
+
+  <h2>What stays on your Mac, and what is sent</h2>
+  <div class="text">
+    <p>Recording and on-device transcription send nothing. Everything Kleoth records and writes is a file in <code>~/Kleoth</code>. There is no account, no Kleoth server and no telemetry. This is sent, under your own accounts:</p>
+  </div>
+  <table>
+    <thead><tr><th scope="col">What</th><th scope="col">To whom</th><th scope="col">When</th></tr></thead>
+    <tbody>
+      <tr><td>The sound of a dictation, and your names and spellings</td><td>ElevenLabs</td><td>each dictation</td></tr>
+      <tr><td>The text of a dictation and the app's name; with OpenRouter and Claude Code also the text around the cursor</td><td>the AI for dictation</td><td>when it is cleaned up; the text around the cursor can be turned off</td></tr>
+      <tr><td>A meeting's transcript, title, date and people, and your names and spellings</td><td>the AI for summaries</td><td>after each transcription</td></tr>
+      <tr><td>The sound of a meeting or a screen recording</td><td>ElevenLabs</td><td>only when you choose the cloud transcript</td></tr>
+      <tr><td>Your IP address</td><td>GitHub; Hugging Face</td><td>the daily look for updates; the one download of the speech model</td></tr>
+    </tbody>
+  </table>
+  <div class="text">
+    <p>The AI is Automatic at first: Kleoth takes the first one it finds on your Mac. If that is Claude Code or Codex, the text goes to Anthropic or OpenAI. With a local server it stays on your Mac.</p>
+    <p>Covers, personal context, Check that, automations and access for AI apps are off until you turn them on. Each of them sends more. The full list is in the <a href={`${repo}#readme`}>README</a>.</p>
+  </div>
+
+  <p class="note credit">Icons in the preview: <a href="https://lucide.dev">Lucide</a>, <a href="/apps/kleoth/icons-license.txt">ISC and MIT licenses</a>.</p>
+</Base>
+
+<style>
+  .intro { max-width: 74ch; }
+  .get { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin: 20px 0 10px; }
+  .get a { color: var(--ink); text-decoration: none; font-weight: 500; }
+  .get .download { padding: 9px 20px; background: var(--ink); color: var(--paper); border: 1px solid var(--ink); }
+  .get .download:hover { background: var(--signal); color: var(--ink); }
+  .get .source { background: linear-gradient(var(--signal), var(--signal)) no-repeat 0 100% / 0 38%; transition: background-size 0.25s ease; }
+  .get .source:hover { background-size: 100% 38%; }
+  .get a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  h2 { font-size: 20px; letter-spacing: -0.2px; margin: 52px 0 14px; }
+
+  .facts { border: 1px solid var(--rule); border-bottom: 0; background: var(--paper); }
+  .facts > div { display: grid; grid-template-columns: 150px 1fr; gap: 18px; padding: 15px 22px; border-bottom: 1px solid var(--rule); }
+  .facts dt { font-weight: 600; }
+  .facts dt small { font-size: 13px; font-weight: 400; color: var(--gray); }
+  .facts dd { max-width: 62ch; }
+
+  .text { max-width: 68ch; }
+  .text > * + * { margin-top: 12px; }
+  .text ul { padding-left: 20px; }
+  .text li + li { margin-top: 6px; }
+  .text b { font-weight: 600; }
+  .text code { font-family: var(--mono); font-size: 13.5px; background: #efefe9; padding: 1px 5px; border-radius: 2px; }
+  .text a, .credit a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .text a:hover, .credit a:hover { box-shadow: inset 0 -0.5em 0 var(--signal); }
+
+  table { width: 100%; margin: 18px 0; border-collapse: collapse; font-size: 14px; background: var(--paper); }
+  th, td { text-align: left; vertical-align: top; padding: 10px 14px; border: 1px solid var(--rule); }
+  th { font-weight: 600; }
+  td:first-child { width: 48%; }
+  .credit { margin: 48px 0 0; }
+
+  @media (max-width: 620px) {
+    .facts > div { grid-template-columns: 1fr; gap: 3px; padding: 13px 16px; }
+    /* a row of the table becomes a block: what, then to whom and when */
+    table, tbody, tr, td { display: block; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    table { border: 1px solid var(--rule); border-bottom: 0; }
+    tr { padding: 12px 16px; border-bottom: 1px solid var(--rule); }
+    td, td:first-child { width: auto; padding: 0; border: 0; }
+    td:nth-child(2) { font-weight: 600; margin-top: 3px; }
+    td:nth-child(2)::before { content: 'to '; font-weight: 400; }
+    td:nth-child(3) { color: var(--gray); }
+  }
+</style>

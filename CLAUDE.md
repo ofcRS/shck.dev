@@ -16,8 +16,9 @@ surface via `astro check`/editor, not a script.
 
 ## Architecture
 
-Astro 6 static site (`output: static`, no UI framework). The only client JS on the site is the
-WebGPU hero island (see **Home hero** below); everything else ships zero JS. Two content sources:
+Astro 6 static site (`output: static`, no UI framework). Client JS exists in two
+places only: the WebGPU hero island (see **Home hero** below) and the preview on `/apps/kleoth/` (see
+**App page** below); everything else ships zero JS. Two content sources:
 hand-written markdown posts, and GitHub release feeds pulled at build time.
 
 **Home hero** is `src/components/HeroSignal.astro`: a full-bleed dark plate under the masthead
@@ -75,7 +76,8 @@ Adding a tool is *not* one edit, despite what the README says. The `TOOLS` entry
 hand-written prose that name the tools individually: the hero sentence in `index.astro`,
 `SITE.description`, and the `description` on changelog's `<Base>`. Declaration order in `TOOLS` is
 the render order on both pages — nothing sorts by date. `accent` on each entry is vestigial:
-declared, read by nothing.
+declared, read by nothing. `page` (optional) is the tool's own page on this site: the home page then links
+the name there instead of to GitHub. Only kleoth has one.
 
 A tool with no GitHub releases is fine and needs no special-casing: the home ledger lists it with an
 outlined `wip` stamp in place of a version, and `changelog.astro` filters it out entirely so the page
@@ -89,6 +91,15 @@ Both
 for the body), each wrapped in try/catch so a failed feed degrades to an empty section rather than
 breaking the build. If you change that normalization, change it in both places.
 
+**App page** `/apps/kleoth/` is `src/pages/apps/kleoth.astro` around `KleothPreview.astro`, a clickable
+preview of the Mac app. The preview is the custom element `<kleoth-preview>` in `src/apps/kleoth/`:
+`data.ts` (meetings, dictations: all invented, keep it so), `preview.ts`, `preview.css` (goes into the shadow
+root, so no style leaks either way), `icons.ts` (Lucide, licence in `public/apps/kleoth/icons-license.txt`;
+never Apple's SF Symbols, their licence forbids it on a website) and `covers/`. It is imported when it comes
+near the screen. Keys are heard and the inside scrolls only while the focus is in it; below 720px it shows one
+part of the app at a time and nothing scrolls inside. It follows the visitor's light or dark setting, the page
+around it stays light. The words on the page are those of the Kleoth README; when the app changes, change both.
+
 **Posts** live in `src/content/posts/*.md`; the frontmatter contract is the `posts` schema in
 `src/content.config.ts` (`title`, `description`, `date`, `tags[]`, optional `tool` tying it to a
 TOOLS entry, `draft`). Slug = filename. `draft: true` is filtered out of the home page, `/posts/`,
@@ -96,7 +107,7 @@ TOOLS entry, `draft`). Slug = filename. `draft: true` is filtered out of the hom
 which generates an OG image for every post including drafts.
 
 **OG images** are generated at build by `astro-og-canvas` at `/og/<post-id>.png`, referenced from
-`[...slug].astro`; other pages fall back to `/og/site.png`.
+`[...slug].astro`; `/apps/kleoth/` has its own entry in that file; other pages fall back to `/og/site.png`.
 
 **All styling is one global block** at the bottom of `src/layouts/Base.astro` — there is no CSS
 file and no Tailwind. Pages add only page-local `<style>` for their own bits (`HeroSignal.astro`

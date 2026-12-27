@@ -6,6 +6,7 @@ const posts = await getCollection('posts');
 
 const pages = {
   site: { title: SITE.title, description: SITE.description },
+  'apps/kleoth': { title: 'Kleoth', description: 'Dictation, meeting notes and screen recording for macOS' },
   ...Object.fromEntries(posts.map((p) => [p.id, p.data])),
 };
 

@@ -74,7 +74,7 @@ const latest = tools
             </div>
             <div>
               <div class="name">
-                <a href={`https://github.com/${t.repo}`}>{t.name}</a>
+                <a href={'page' in t ? t.page : `https://github.com/${t.repo}`}>{t.name}</a>
               </div>
               <p class="blurb">{t.blurb}</p>
               <div class="repo">{t.repo}</div>

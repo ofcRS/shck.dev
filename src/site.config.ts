@@ -8,6 +8,7 @@ export const SITE = {
 /**
  * Tools whose GitHub releases feed /changelog (and the release→draft-post pipeline).
  * Adding a tool = one entry here; its releases.atom is fetched at build time.
+ * `page` (optional): the tool's own page here; the home page then links to it instead of GitHub.
  */
 export const TOOLS = [
   {
@@ -25,6 +26,7 @@ export const TOOLS = [
   {
     name: 'kleoth',
     repo: 'ofcRS/kleoth',
+    page: '/apps/kleoth/',
     accent: '#0d9488',
     blurb: 'meeting recorder for macOS with no bot in the call — captures both sides locally, transcribes on-device with Whisper, leaves you a folder of markdown',
   },
