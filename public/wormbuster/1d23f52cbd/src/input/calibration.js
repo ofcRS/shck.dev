@@ -10,13 +10,18 @@
  *   yaw       push yaw fully right
  *   pitch     push pitch fully forward   (forward is nose DOWN, the lo end)
  *   roll      push roll fully right
- *   sweep     stir both sticks through their whole range: the end points
+ *   sweep     both sticks into all corners: the other ends
  *   done
  *
  * Built for a radio whose throttle rests at raw -1 and does not spring
  * back: the throttle is found by its travel away from the rest pose, and
- * its range comes from the sweep, never from a centre. That also covers
- * browsers that report 0 for an axis until it first moves.
+ * its range is all it was ever seen to travel, never taken from a centre. That
+ * also covers browsers that report 0 for an axis until it first moves.
+ *
+ * An end that was not reached must not pass for one: half the travel saved as
+ * all of it makes a stick twice as sharp. So what the pushes reached counts too,
+ * the sweep ends by itself only when both sides went all the way, and Done
+ * before that gives the shorter side the travel of the longer one.
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -29,7 +34,7 @@ export const CAL_PROMPTS = Object.freeze({
   yaw: 'Push YAW fully to the right and hold it.',
   pitch: 'Push PITCH fully forward (away from you) and hold it.',
   roll: 'Push ROLL fully to the right and hold it.',
-  sweep: 'Move both sticks around their full range a few times. Then centre them, throttle down, and hold still.',
+  sweep: 'Push both sticks into all four corners, right to the stops. Then centre them, throttle down, and hold still.',
   done: 'Calibration saved.',
 });
 
@@ -40,10 +45,11 @@ const STILL = 0.03;
 /* ... for this long, seconds. */
 const HOLD_REST = 1.0;
 const HOLD_PUSH = 0.5;
-/* The sweep ends by itself when every channel has travelled this far and
- * the sticks are back at rest. */
-const SWEEP_MIN_RANGE = 1.0;
-const SWEEP_MIN_RANGE_THROTTLE = 0.8;
+/* The sweep ends by itself when each side of every stick has gone this far from
+ * rest, and the throttle twice that from end to end, and all are back at rest. */
+const WHOLE_SIDE = 0.8;
+/* A side shorter than this much of the other was not pushed to its stop. */
+const EVEN = 0.85;
 const BACK_AT_REST = 0.15;
 
 /* Whether pushing the stick as asked moves toward the channel's hi end. */
@@ -77,11 +83,19 @@ export function createCalibration() {
       }
       last = Array.from(axes);
       stillFor = moved < STILL ? stillFor + dt : 0;
+      if (baseline) {
+        for (let i = 0; i < Math.min(axes.length, baseline.length); i += 1) {
+          min[i] = Math.min(min[i], axes[i]);
+          max[i] = Math.max(max[i], axes[i]);
+        }
+      }
 
       if (cal.step === 'rest') {
         cal.hold = Math.min(1, stillFor / HOLD_REST);
         if (stillFor >= HOLD_REST) {
           baseline = Array.from(axes);
+          min = Array.from(axes);
+          max = Array.from(axes);
           advance();
         }
       } else if (cal.step === 'sweep') {
@@ -92,12 +106,10 @@ export function createCalibration() {
       return cal.step;
     },
 
-    /* End the sweep now (a Done button), if every channel has a range. */
+    /* End the sweep now (a Done button). Every push went past PUSH, so every
+     * channel has a range. */
     confirm() {
       if (cal.step !== 'sweep') return false;
-      for (const k of Object.keys(found)) {
-        if (!(max[found[k].axis] - min[found[k].axis] > 0.2)) return false;
-      }
       cal.step = 'done';
       return true;
     },
@@ -109,11 +121,12 @@ export function createCalibration() {
       for (const k of Object.keys(found)) {
         const { axis, sign } = found[k];
         const hiIsMax = (sign > 0) === PUSH_IS_HI[k];
+        const [low, high] = ends(k);
         mapping[k] = {
           axis,
-          lo: hiIsMax ? min[axis] : max[axis],
-          centre: k === 'throttle' ? (min[axis] + max[axis]) / 2 : baseline[axis],
-          hi: hiIsMax ? max[axis] : min[axis],
+          lo: hiIsMax ? low : high,
+          centre: k === 'throttle' ? (low + high) / 2 : baseline[axis],
+          hi: hiIsMax ? high : low,
         };
       }
       return mapping;
@@ -124,10 +137,17 @@ export function createCalibration() {
     cal.step = CAL_STEPS[CAL_STEPS.indexOf(cal.step) + 1];
     cal.hold = 0;
     stillFor = 0;
-    if (cal.step === 'sweep') {
-      min = Array.from(baseline);
-      max = Array.from(baseline);
-    }
+  }
+
+  /* The raw ends of a channel, a side that was not pushed to its stop made as
+   * long as the other. */
+  function ends(k) {
+    const a = found[k].axis;
+    if (k === 'throttle') return [min[a], max[a]];
+    const down = baseline[a] - min[a];
+    const up = max[a] - baseline[a];
+    const far = Math.max(down, up);
+    return [down < far * EVEN ? baseline[a] - far : min[a], up < far * EVEN ? baseline[a] + far : max[a]];
   }
 
   /* The unassigned axis furthest from rest, held still past PUSH. */
@@ -160,10 +180,7 @@ export function createCalibration() {
     let atRest = true;
     for (const k of Object.keys(found)) {
       const a = found[k].axis;
-      min[a] = Math.min(min[a], axes[a]);
-      max[a] = Math.max(max[a], axes[a]);
-      const need = k === 'throttle' ? SWEEP_MIN_RANGE_THROTTLE : SWEEP_MIN_RANGE;
-      if (max[a] - min[a] < need) complete = false;
+      if (k === 'throttle' ? max[a] - min[a] < 2 * WHOLE_SIDE : Math.min(max[a] - baseline[a], baseline[a] - min[a]) < WHOLE_SIDE) complete = false;
       /* Rest for the throttle is its low end, wherever the sweep found it. */
       const rest = k === 'throttle' ? ((found[k].sign > 0) ? min[a] : max[a]) : baseline[a];
       if (Math.abs(axes[a] - rest) > BACK_AT_REST) atRest = false;

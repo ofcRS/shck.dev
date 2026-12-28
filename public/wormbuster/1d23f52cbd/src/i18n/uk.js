@@ -126,6 +126,8 @@ export default Object.freeze({
   'LOWER THROTTLE': 'ГАЗ У НУЛЬ',
   'RAISE THROTTLE TO ARM': 'ГАЗ УГОРУ, ЩОБ ЗАВЕСТИ',
   'NOT CALIBRATED': 'НЕ ВІДКАЛІБРОВАНО',
+  'NOT CALIBRATED. PRESS ESC': 'НЕ ВІДКАЛІБРОВАНО. ТИСНИ ESC',
+  'Half a minute. The radio flies better for it.': 'Пів хвилини. Пульт після цього літає краще.',
   CRASH: 'УДАР',
   TOUCH: 'ДОТИК',
   'BIRD {n}##corner of the display': 'ПТАХ {n}',
@@ -1709,7 +1711,8 @@ export default Object.freeze({
   'Push YAW fully to the right and hold it.': 'РИСКАННЯ повністю праворуч і тримайте.',
   'Push PITCH fully forward (away from you) and hold it.': 'ТАНГАЖ повністю вперед (від себе) і тримайте.',
   'Push ROLL fully to the right and hold it.': 'КРЕН повністю праворуч і тримайте.',
-  'Move both sticks around their full range a few times. Then centre them, throttle down, and hold still.': 'Кілька разів проведіть обома стіками по всьому ходу. Потім по центру, газ униз, і не рухайте.',
+  'Push both sticks into all four corners, right to the stops. Then centre them, throttle down, and hold still.': 'Проведіть обома стіками в усі чотири кути, до упору. Потім по центру, газ униз, і не рухайте.',
+  'Forget the calibration': 'Забути калібрування',
   'Calibration saved.': 'Калібрування збережено.',
 
   /* ---- Where a vehicle was hit. ---- */

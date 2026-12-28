@@ -14,7 +14,7 @@
  * sortie in the air, which a change does not touch, and whether the game has
  * stopped by itself, because the radio that was flying is gone. update tells
  * it what is plugged in now, as often as one likes. The fourth argument is
- * { switches, glass }: see start.js; glass, that it is flown with two thumbs
+ * { switches, sticks, glass }: see start.js; glass, that it is flown with two thumbs
  * (phone.js). onReset() gives this bird
  * up; onOrders() goes back to the start screen, and without it that button
  * is left out.
@@ -84,7 +84,7 @@ function smallPrint() {
     ...(source ? [', ', link(source.href, mark('source code'))] : []), '.');
 }
 
-export function createPauseMenu(container, actions, settings, { switches, glass = false } = {}) {
+export function createPauseMenu(container, actions, settings, { switches, sticks: line, glass = false } = {}) {
   /* The pace of the sortie in the air, and what is plugged in. */
   let pace = null;
   let radio = null;
@@ -118,6 +118,7 @@ export function createPauseMenu(container, actions, settings, { switches, glass 
       el('h2', { className: 'sortie' }, said('Paused')),
       why,
       resume,
+      ...(line ? [line()] : []),
       choices,
       el('div', { className: 'choices' },
         go(mark('GIVE THIS BIRD UP'), 'R', 'quiet', () => actions.onReset()),

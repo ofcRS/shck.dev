@@ -89,7 +89,7 @@ import { createCoach, approachOf } from './ui/coach.js';
 import { shoutLowAt, ON_GLASS } from './ui/osdformat.js';
 import { createPhone, onGlass } from './ui/phone.js';
 import { createTouchSticks } from './ui/touchsticks.js';
-import { createCalibrateScreen } from './ui/calibrate.js';
+import { createCalibrateScreen, createSticksLine } from './ui/calibrate.js';
 import { createStart } from './ui/start.js';
 import { createSwitchSheet, createSwitchLine, handsCaps } from './ui/switches.js';
 import { createNextBird } from './ui/nextbird.js';
@@ -139,7 +139,7 @@ const ORDER_AFTER = 0.4;
  *   briefing, flying, impact, spotter, next, result
  *              the mission's own states, under the same names
  *   paused     over flying; Esc toggles
- *   calibrate  from the pause menu; returns to paused
+ *   calibrate  from the pause menu or an order; returns to it
  *   switches   from the pause menu or the order; returns to where it was opened
  */
 /* Milliseconds of every frame that go into building the next sortie. */
@@ -314,21 +314,32 @@ async function boot() {
     return line.nodes;
   }
 
+  /* And the one about sticks nobody has calibrated. */
+  const sticksLines = [];
+  let sticksFrom = 'paused';
+  const calibrate = () => { sticksFrom = screen; setScreen('calibrate'); };
+  function sticksLine() {
+    const line = createSticksLine({ onOpen: calibrate });
+    sticksLines.push(line);
+    return line.node;
+  }
+
   const pauseMenu = createPauseMenu(screensEl, {
     onResume: () => {
       phone.fullscreen();
       setScreen('flying');
     },
-    onCalibrate: () => setScreen('calibrate'),
+    onCalibrate: calibrate,
     onReset: abandon,
     onOrders: () => startSortie(level, { kind: forcedKind }),
-  }, settings, { switches: switchRows, glass: phone.glass });
+  }, settings, { switches: switchRows, sticks: sticksLine, glass: phone.glass });
   const calibrateScreen = createCalibrateScreen(screensEl, {
-    onDone: (mapping) => { input.setMapping(mapping); setScreen('paused'); },
-    onCancel: () => setScreen('paused'),
+    onDone: (mapping) => { input.setMapping(mapping); setScreen(sticksFrom); },
+    onForget: () => { input.forgetMapping(); setScreen(sticksFrom); },
+    onCancel: () => setScreen(sticksFrom),
   }, { glass: phone.glass });
   const switchSheet = createSwitchSheet(screensEl, switches, { onClose: () => setScreen(switchesFrom) });
-  const start = createStart(screensEl, settings, { switches: switchRows, radio: switches, phone });
+  const start = createStart(screensEl, settings, { switches: switchRows, sticks: sticksLine, radio: switches, phone });
   const nextBird = createNextBird(screensEl);
   const resultScreen = createResult(screensEl);
   const languages = createLanguageMenu(screensEl, settings);
@@ -717,7 +728,7 @@ async function boot() {
   }
 
   const KEYS = {
-    Escape: { flying: () => setScreen('paused'), paused: () => setScreen('flying'), calibrate: () => setScreen('paused'), switches: () => switchSheet.escape() },
+    Escape: { flying: () => setScreen('paused'), paused: () => setScreen('flying'), calibrate: () => setScreen(sticksFrom), switches: () => switchSheet.escape() },
     Enter: { briefing: launch, next: launch },
     KeyR: { flying: abandon, paused: abandon, next: abandon },
     KeyM: { flying: toggleMode, paused: toggleMode },
@@ -753,7 +764,10 @@ async function boot() {
       picture.set(asked.picture);
     }
     if (screen === 'switches') switchSheet.update();
-    else if (screen === 'briefing' || screen === 'paused') for (const line of switchLines) line.update();
+    else if (screen === 'briefing' || screen === 'paused') {
+      for (const line of switchLines) line.update();
+      for (const line of sticksLines) line.update(input.device);
+    }
     if (screen === 'briefing') start.update();
     if (screen === 'paused') pauseMenu.update(input.device);
   }
@@ -878,6 +892,7 @@ async function boot() {
     const { device } = input;
     telemetry.source = input.source;
     telemetry.device = device ? device.name : '';
+    telemetry.glass = phone.glass;
     telemetry.calibrated = device ? device.calibrated : true;
     telemetry.bird = Math.max(1, mission.birds.used);
     telemetry.birds = mission.birds.total;
@@ -1008,7 +1023,7 @@ async function boot() {
     videoLook.setLink(watching() ? SPOTTER_LINK : telemetry.link);
     /* Nothing moves behind an order: while the next map is being built the last
      * picture stays, and the time goes to the map. */
-    if (videoLook.render(view.scene, view.camera, pictureTime, build !== null && (screen === 'briefing' || screen === 'switches'))) view.tidy();
+    if (videoLook.render(view.scene, view.camera, pictureTime, build !== null && (screen === 'briefing' || screen === 'switches' || screen === 'calibrate'))) view.tidy();
     if (last?.him) {
       const canvas = view.renderer.domElement;
       last.him.casualty.still = stills.take(canvas, pictureRect(canvas.clientWidth, canvas.clientHeight, videoLook.picture.letterbox), project(last.him.face));

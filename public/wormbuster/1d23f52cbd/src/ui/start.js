@@ -2,7 +2,7 @@
  * start.js: what is on the screen before a sortie. One key from here to
  * flying.
  *
- *   createStart(container, settings, { switches, radio, phone }) -> {
+ *   createStart(container, settings, { switches, sticks, radio, phone }) -> {
  *     show({ mission, terrain, seed, level, levels, specials, progress, onLaunch,
  *            onPick, onRead }),
  *     hide(),
@@ -14,7 +14,8 @@
  * specials SPECIALS, progress createProgress's, settings createSettings'. switches, optional, makes rows
  * for the form, [dt, dd, ...]: one line about the radio's switches, once for
  * the slip and once for the order; it keeps them up to date and hidden when
- * there is no radio. radio, optional, is createSwitches' (src/input/switches.js):
+ * there is no radio. sticks, optional, makes the line about sticks that are not
+ * calibrated (createSticksLine), kept up to date by its maker too. radio, optional, is createSwitches' (src/input/switches.js):
  * the list of keys on the order names the switches that are set. phone, optional,
  * is createPhone's (phone.js): the list is of thumbs then, and one line says once how
  * the game gets the whole screen of an iPhone. onLaunch() is FLY, also Enter
@@ -58,7 +59,7 @@ export function foldedChoices(settings, options, ...before) {
   return { form, el: fold(label, ...before, form) };
 }
 
-function createSlip(container, settings, { switches, phone }) {
+function createSlip(container, settings, { switches, sticks, phone }) {
   const coupons = createCoupons();
   const number = el('p', { className: 'form-no' });
   const title = el('h2', { className: 'sortie' });
@@ -74,7 +75,7 @@ function createSlip(container, settings, { switches, phone }) {
   const screen = makeScreen(
     container, mark('Sortie'),
     coupons.el,
-    el('div', { className: 'paper start-sheet' }, target, number, title, order, whereabouts, choices.el, home, fly),
+    el('div', { className: 'paper start-sheet' }, target, number, title, order, whereabouts, choices.el, home, ...(sticks ? [sticks()] : []), fly),
   );
   screen.panel.classList.add('desk', 'start');
   screen.panel.parentElement.classList.add('beside');

@@ -5,7 +5,7 @@
  *
  * INTERFACE (docs/interfaces.md, "Briefing and result screens")
  *
- *   createBriefing(container, settings?, { switches, radio, folded }) -> {
+ *   createBriefing(container, settings?, { switches, sticks, radio, folded }) -> {
  *     show({ mission, terrain, seed, onLaunch, level, levels, specials, progress, onPick }),
  *     hide(),
  *     update(),     every frame while shown; it does nothing until a switch has
@@ -13,7 +13,7 @@
  *   }
  * With settings the order has the three choices on it, folded into one line
  * (folded: foldedChoices of start.js), and with levels the strip of sorties lies
- * above; without them neither is there. switches, radio, glass: see start.js. The keys
+ * above; without them neither is there. switches, sticks, radio, glass: see start.js. The keys
  * are folded away too. A change of language writes it all again.
  *
  * Shown while mission.state is 'briefing'. Calls onLaunch() when the player
@@ -62,7 +62,7 @@ function rows(list, pairs) {
   list.replaceChildren(...pairs.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)]));
 }
 
-export function createBriefing(container, settings = null, { switches, radio = null, glass = false, folded } = {}) {
+export function createBriefing(container, settings = null, { switches, sticks, radio = null, glass = false, folded } = {}) {
   const coupons = createCoupons();
   const canvas = el('canvas', { className: 'brief-map' });
   const number = el('p', { className: 'form-no' });
@@ -93,6 +93,7 @@ export function createBriefing(container, settings = null, { switches, radio = n
     el('div', { className: 'paper order-sheet' },
       target, number, intel, order,
       choices?.el ?? keys,
+      ...(sticks ? [sticks()] : []),
       launch),
   );
   screen.panel.classList.add('desk', 'briefing');

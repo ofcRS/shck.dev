@@ -1551,7 +1551,39 @@ figcaption {
   font-size: max(12px, calc(var(--u) * 1.2));
 }
 
-.switch-sheet .note, .switch-line .note {
+/* On an order and on the pause sheet, while the radio's sticks are not calibrated. */
+.panel .sticks-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 10px 0;
+}
+
+.panel .sticks-line[hidden] {
+  display: none;
+}
+
+.panel .sticks-line button {
+  width: auto;
+  margin: 0;
+  padding: 0.5em 0.8em;
+  border: 2px solid var(--toner);
+  background: transparent;
+  color: var(--toner);
+  font: 700 max(13px, calc(var(--u) * 1.1))/1.2 var(--typed);
+  text-align: left;
+  text-decoration: none;
+}
+
+.panel .sticks-line button:hover, .panel .sticks-line button:focus-visible {
+  border-color: var(--red);
+  background: var(--red);
+  color: #eceeea;
+  outline: none;
+}
+
+.switch-sheet .note, .switch-line .note, .sticks-line .note {
   display: block;
   color: var(--print);
   font: 500 max(11px, calc(var(--u) * 0.88))/1.3 var(--printed);

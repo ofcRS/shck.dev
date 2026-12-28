@@ -417,6 +417,8 @@ export default Object.freeze({
   'LOWER THROTTLE': 'УБЕРИ ГАЗ',
   'RAISE THROTTLE TO ARM': 'ДАЙ ГАЗ, И ЗАВЕДЁТСЯ',
   'NOT CALIBRATED': 'НЕТ КАЛИБРОВКИ',
+  'NOT CALIBRATED. PRESS ESC': 'НЕТ КАЛИБРОВКИ. ЖМИ ESC',
+  'Half a minute. The radio flies better for it.': 'Полминуты. С калибровкой пульт летает лучше.',
   'BIRD {n}##corner of the display': 'БОРТ {n}',
   'BIRD {n}/{total}': 'БОРТ {n}/{total}',
   SPOTTER: 'НАБЛЮДАТЕЛЬ',
@@ -1636,7 +1638,8 @@ export default Object.freeze({
   'Push YAW fully to the right and hold it.': 'РЫСКАНИЕ вправо до упора, и держите.',
   'Push PITCH fully forward (away from you) and hold it.': 'ТАНГАЖ вперёд (от себя) до упора, и держите.',
   'Push ROLL fully to the right and hold it.': 'КРЕН вправо до упора, и держите.',
-  'Move both sticks around their full range a few times. Then centre them, throttle down, and hold still.': 'Несколько раз проведите оба стика по всему ходу. Потом в центр, газ вниз, и не трогайте.',
+  'Push both sticks into all four corners, right to the stops. Then centre them, throttle down, and hold still.': 'Проведите оба стика во все четыре угла, до упора. Потом в центр, газ вниз, и не трогайте.',
+  'Forget the calibration': 'Забыть калибровку',
   'Calibration saved.': 'Калибровка сохранена.',
 
   /* ---- The switches of the radio. ---- */

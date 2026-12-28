@@ -109,12 +109,21 @@ export function validMapping(m) {
     && ['roll', 'pitch', 'yaw', 'throttle'].every((k) => validChannel(m[k]));
 }
 
+/* Until calibrations were marked with this, a gentle stir passed for the whole
+ * travel of a stick. One without the mark counts only if it is even and long. */
+const MADE = 2;
+
+function wholeTravel(m) {
+  return Math.abs(m.throttle.hi - m.throttle.lo) >= 1.6
+    && ['roll', 'pitch', 'yaw'].every((k) => Math.min(Math.abs(m[k].hi - m[k].centre), Math.abs(m[k].centre - m[k].lo)) >= 0.8);
+}
+
 /* The stored mapping for a gamepad id, or null. storage is localStorage or
  * anything with getItem / setItem. */
 export function loadMapping(storage, id) {
   try {
-    const m = JSON.parse(storage.getItem(KEY + id));
-    return validMapping(m) ? m : null;
+    const { made, ...m } = JSON.parse(storage.getItem(KEY + id));
+    return validMapping(m) && (made === MADE || wholeTravel(m)) ? m : null;
   } catch {
     return null;
   }
@@ -122,9 +131,15 @@ export function loadMapping(storage, id) {
 
 export function saveMapping(storage, id, mapping) {
   try {
-    storage.setItem(KEY + id, JSON.stringify(mapping));
+    storage.setItem(KEY + id, JSON.stringify({ ...mapping, made: MADE }));
     return true;
   } catch {
     return false;
   }
+}
+
+export function forgetMapping(storage, id) {
+  try {
+    storage.removeItem(KEY + id);
+  } catch { /* Nothing is kept there, so nothing is left. */ }
 }

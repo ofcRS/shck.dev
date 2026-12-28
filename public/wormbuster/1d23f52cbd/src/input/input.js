@@ -38,7 +38,7 @@
 
 import { findGamepad, gamepadName } from './gamepad.js';
 import { createKeyboard, HOVER_THROTTLE } from './keyboard.js';
-import { applyMapping, deadenMiddle, defaultMapping, loadMapping, saveMapping } from './mapping.js';
+import { applyMapping, deadenMiddle, defaultMapping, loadMapping, saveMapping, forgetMapping } from './mapping.js';
 
 /* Axis travel that counts as "the pilot touched the radio". */
 const TOUCH = 0.05;
@@ -168,6 +168,17 @@ export function createInput({ target = window, storage = browserStorage(), nav =
       padId = pad.id;
       use(next, pad.axes);
       calibrated = true;
+      return true;
+    },
+
+    /* Back to the guess for the connected device, as if never calibrated. */
+    forgetMapping() {
+      const pad = findGamepad(nav);
+      if (!pad) return false;
+      forgetMapping(storage, pad.id);
+      padId = pad.id;
+      use(defaultMapping(pad.mapping === 'standard'), pad.axes);
+      calibrated = false;
       return true;
     },
 

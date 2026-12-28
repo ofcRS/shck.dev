@@ -201,7 +201,7 @@ export function warnings(t) {
   if (t.armState === 'wait-low') out.push(say('LOWER THROTTLE'));
   else if (t.armState === 'ready') out.push(say('RAISE THROTTLE TO ARM'));
   const early = t.armState !== 'armed' || t.time < UNCALIBRATED_SECONDS;
-  if (early && t.source === 'gamepad' && t.device && !t.calibrated) out.push(say('NOT CALIBRATED'));
+  if (early && t.source === 'gamepad' && t.device && !t.calibrated) out.push(t.glass ? say('NOT CALIBRATED') : say('NOT CALIBRATED. PRESS ESC'));
   if (t.lastContact && t.time >= t.lastContact.time && t.time - t.lastContact.time < 3) {
     const { crash, kind } = t.lastContact;
     out.push(say(CONTACT_WORDS[kind] ?? (crash ? CRASH_WORDS : TOUCH_WORDS)[kind] ?? (crash ? mark('CRASH') : mark('TOUCH'))));
